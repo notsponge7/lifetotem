@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.lifetotem.client.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"LifeTotemClientMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	},
+	"overwrites": {
+		"requireAnnotations": true
+	}
+}
