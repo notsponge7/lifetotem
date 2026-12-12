@@ -1,0 +1,6 @@
+{
+	"model": {
+		"type": "minecraft:model",
+		"model": "lifetotem:item/life_totem"
+	}
+}
