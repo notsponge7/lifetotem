@@ -2,8 +2,9 @@
 
 A Minecraft **Fabric** mod for **Minecraft 1.21.11** — a mod about life and totems.
 
-> **Status:** early scaffold. The mod loads, has a main + client entrypoint, and
-> mixin configs wired up. There is no gameplay code yet, and no published release.
+> **Status:** playable early version. Right-click grass with the Life Totem to
+> turn it to dirt, heal a little, and spend 1 durability. Survival-craftable
+> (flowers + planks + a totem of undying). No published release yet.
 
 ## Install (players)
 
@@ -37,8 +38,8 @@ gradlew runServer      :: launch a dedicated test server
 gradlew genSources     :: decompile Minecraft for easier reading
 ```
 
-If Gradle can't find the right JDK, point it at one explicitly by adding this to
-`gradle.properties`:
+If Gradle can't find the right JDK, point it at one explicitly in your
+user-level `~/.gradle/gradle.properties` (not the project file):
 
 ```properties
 org.gradle.java.home=C:/path/to/your/jdk-25
@@ -53,14 +54,16 @@ org.gradle.java.home=C:/path/to/your/jdk-25
 
 ### VS Code
 
-The `.vscode/` folder is pre-configured (Java 21 runtime, Gradle JVM 25, build and
-run tasks):
+The repo includes shared VS Code tasks and extension recommendations
+(`.vscode/tasks.json`, `.vscode/extensions.json`). Per-machine Java runtime
+paths belong in local `.vscode/settings.json`, which is not tracked — set your
+JDK locations there after opening the folder.
 
 1. Open the folder and accept the **"trust this workspace"** prompt.
-2. Recommended extensions: **Extension Pack for Java** and **Gradle for Java**
-   (see `.vscode/extensions.json`).
-3. `Ctrl+Shift+B` builds. **Terminal → Run Task** has `Fabric: runClient`,
-   `Fabric: runServer`, and `Fabric: genSources`.
+2. Install the recommended extensions (**Extension Pack for Java** and
+   **Gradle for Java**) when VS Code prompts you.
+3. `Ctrl+Shift+B` builds. **Terminal → Run Task** has `Fabric: build`,
+   `Fabric: runClient`, `Fabric: runServer`, and `Fabric: genSources`.
 
 If Java support behaves oddly, two language servers may be fighting — disable any
 other Java extension for this workspace.
@@ -83,7 +86,7 @@ src/
 | Minecraft   | 1.21.11          |
 | Fabric Loader | 0.20.1         |
 | Fabric API  | 0.141.7+1.21.11  |
-| Loom        | 1.19-SNAPSHOT    |
+| Loom        | 1.19.7           |
 | Java        | 21+ (25 for Gradle) |
 
 ## References
