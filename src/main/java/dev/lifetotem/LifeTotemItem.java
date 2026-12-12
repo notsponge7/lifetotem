@@ -1,31 +1,64 @@
 package dev.lifetotem;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.enetity.equipmentSlot;
-import net.minecraft.entity.player.playerentity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.Itemusagecontext;
+import net.minecraft.item.ItemUsageContext;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
-import net.minecraftuntil.actionresult;
-import net.minecraft.until.math.blockpos;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.math.BlockPos;
 
+/**
+ * The Life Totem item.
+ *
+ * Right-click a grass block: the grass turns to dirt, you heal a little,
+ * green sparkles fly up, and the totem loses 1 durability.
+ */
 public class LifeTotemItem extends Item {
-    public LifeTotemItem(Settings settings) {
-        super(settings);
-    }
+	public LifeTotemItem(Settings settings) {
+		super(settings);
+	}
 
-}
+	@Override
+	public ActionResult useOnBlock(ItemUsageContext context) {
+		PlayerEntity player = context.getPlayer();
+		var world = context.getWorld();
+		BlockPos pos = context.getBlockPos();
 
-@override
-public actionresult useonblock(Itemusagecontext context) {
-    playerentity player = context.getplayer();
-    var world = context.getworld();
-    blockPos pos = context.getblockpos();
+		// server side only for glitches
+		if (player == null || world.isClient()) {
+			return ActionResult.PASS;
+		}
 
-    // server side only for giltches
-    if (player == null || world.isclient) {
-        return actionresult.PASS;
-    }
+		// stealing life from grass
+		if (world.getBlockState(pos).isOf(Blocks.GRASS_BLOCK)) {
+			// using the item after the stealing becomes from grass to dirt
+			world.setBlockState(pos, Blocks.DIRT.getDefaultState());
+
+			// player gets healed on the use
+			player.heal(2.0f);
+			player.sendMessage(Text.literal("stealed life from the grass"), true);
+
+			// green sparkles fly up
+			ServerWorld serverWorld = (ServerWorld) world;
+			serverWorld.spawnParticles(
+					ParticleTypes.HAPPY_VILLAGER,
+					pos.getX() + 0.5,
+					pos.getY() + 1.0,
+					pos.getZ() + 0.5,
+					10,
+					0.3, 0.3, 0.3,
+					0.01);
+
+			// totem loses 1 durability
+			context.getStack().damage(1, player, EquipmentSlot.MAINHAND);
+
+			return ActionResult.SUCCESS;
+		}
+
+		return ActionResult.PASS;
+	}
 }
