@@ -4,34 +4,34 @@ package dev.lifetotem;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.item.item;
-import net.minecraft.item.itemgroups;
-import net.minecraft.registry.registtries;
-import net.minecraft.registry.registry;
-import net.minecraft.until.Identifier;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.util.Identifier;
 
-public class LifeTotem implements modIninitializer {
-	public static final string MOD_ID = "lifetotem";
+public class LifeTotem implements ModInitializer {
+	public static final String MOD_ID = "lifetotem";
 
 	// da durability 50 uses 1
 	public static final int TOTEM_DURABILITY = 50;
 
 	// makin the game know of the item
-	public static final Item LIFE_TOTEM = registry.register(
-		Registries.ITEM,
-		identifier.of(MOD_ID, "life_totem")
-		new lifetotemitem(new item.settings().maxdamage(TOTEM_DURABILITY)
-	);
+	public static Item LIFE_TOTEM;
 
 	@Override
 	public void onInitialize() {
-		// adding the totem into the tools tap on creative
-		itemgroupeventsmodifyEntriesEvent(itemgroups.TOOL).register(content -> {
+		// Register the item during initialization
+		LIFE_TOTEM = Registry.register(
+				Registries.ITEM,
+				Identifier.of(MOD_ID, "life_totem"),
+				new LifeTotemItem(new Item.Settings().maxCount(1).maxDamage(TOTEM_DURABILITY)));
+
+		// adding the totem into the tools tab on creative
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(content -> {
 			content.add(LIFE_TOTEM);
 		});
 
-		system.out.printin("Life toem loaded successfully");
+		System.out.println("Life totem loaded successfully");
 	}
-
 }
