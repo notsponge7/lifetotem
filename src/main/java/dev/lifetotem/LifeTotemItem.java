@@ -1,7 +1,6 @@
 package dev.lifetotem;
 
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemUsageContext;
@@ -53,8 +52,8 @@ public class LifeTotemItem extends Item {
 					0.3, 0.3, 0.3,
 					0.01);
 
-			// totem loses 1 durability
-			context.getStack().damage(1, player, EquipmentSlot.MAINHAND);
+			// totem loses 1 durability (in whichever hand it was used)
+			context.getStack().damage(1, player, context.getHand().getEquipmentSlot());
 
 			return ActionResult.SUCCESS;
 		}
