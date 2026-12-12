@@ -2,6 +2,9 @@
 
 A Minecraft **Fabric** mod for **Minecraft 1.21.11** — a mod about life and totems.
 
+**Platform:** Minecraft: Java Edition 1.21.11 · Fabric Loader 0.20.1 ·
+Fabric API 0.141.7+1.21.11 · Java 21+ · Client + dedicated server (`environment: *`)
+
 > **Status:** playable early version. Right-click grass with the Life Totem to
 > turn it to dirt, heal a little, and spend 1 durability. Survival-craftable
 > (flowers + planks + a totem of undying). No published release yet.
