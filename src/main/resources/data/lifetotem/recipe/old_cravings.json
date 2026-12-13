@@ -1,0 +1,12 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"ingredients": [
+		"minecraft:oak_log",
+		"#minecraft:flowers"
+	],
+	"result": {
+		"id": "lifetotem:old_cravings",
+		"count": 1
+	}
+}

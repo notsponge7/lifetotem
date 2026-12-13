@@ -21,6 +21,9 @@ public class LifeTotem implements ModInitializer {
 	// makin the game know of the item
 	public static Item LIFE_TOTEM;
 
+	// center piece for crafting the life totem
+	public static Item OLD_CRAVINGS;
+
 	@Override
 	public void onInitialize() {
 		// Register the item during initialization
@@ -33,6 +36,17 @@ public class LifeTotem implements ModInitializer {
 						.registryKey(lifeTotemKey)
 						.maxCount(1)
 						.maxDamage(TOTEM_DURABILITY)));
+
+		Identifier oldCravingsId = Identifier.of(MOD_ID, "old_cravings");
+		RegistryKey<Item> oldCravingsKey = RegistryKey.of(RegistryKeys.ITEM, oldCravingsId);
+		OLD_CRAVINGS = Registry.register(
+				Registries.ITEM,
+				oldCravingsKey,
+				new Item(new Item.Settings().registryKey(oldCravingsKey)));
+
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(content -> {
+			content.add(OLD_CRAVINGS);
+		});
 
 		LifeTotemItem.registerProtection();
 

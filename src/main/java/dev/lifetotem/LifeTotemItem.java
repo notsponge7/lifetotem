@@ -1,11 +1,9 @@
 package dev.lifetotem;
 
 import com.mojang.serialization.Codec;
-import java.util.List;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Blocks;
 import net.minecraft.component.ComponentType;
-import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -15,7 +13,6 @@ import net.minecraft.network.codec.PacketCodecs;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
-import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
@@ -27,20 +24,13 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-/**
- * The Life Totem item.
- *
- * Right-click a grass block: the grass turns to dirt, you heal a little,
- * green sparkles fly up, and the totem loses 1 durability.
- *
- * Stealing life (or sneaking + right-clicking air) charges the totem.
- * While charged it glints, and it cleanses negative effects for 1 charge.
- */
+// life totem item, can steal life and charge up
 public class LifeTotemItem extends Item {
 	public LifeTotemItem(Settings settings) {
 		super(settings);
 	}
 
+	// charge goes from 0 to 3, saved on the item itself
 	public static final int MAX_CHARGE = 3;
 
 	public static final ComponentType<Integer> CHARGE = Registry.register(
@@ -60,6 +50,7 @@ public class LifeTotemItem extends Item {
 		stack.set(CHARGE, Math.max(0, Math.min(MAX_CHARGE, value)));
 	}
 
+	// if charged, make the item shine
 	@Override
 	public boolean hasGlint(ItemStack stack) {
 		return getCharge(stack) > 0;
@@ -109,11 +100,11 @@ public class LifeTotemItem extends Item {
 		return ActionResult.PASS;
 	}
 
+	// sneak + right click air = charge the totem
 	@Override
 	public ActionResult use(World world, PlayerEntity player, Hand hand) {
 		ItemStack stack = player.getStackInHand(hand);
 
-		// sneak + right-click air to charge (1 second cooldown)
 		if (!player.isSneaking() || world.isClient()
 				|| getCharge(stack) >= MAX_CHARGE
 				|| player.getItemCooldownManager().isCoolingDown(stack)) {
@@ -127,36 +118,47 @@ public class LifeTotemItem extends Item {
 		return ActionResult.SUCCESS;
 	}
 
-	private static final List<RegistryEntry<StatusEffect>> BAD_EFFECTS = List.of(
-			StatusEffects.POISON, StatusEffects.WITHER, StatusEffects.SLOWNESS,
-			StatusEffects.MINING_FATIGUE, StatusEffects.WEAKNESS, StatusEffects.BLINDNESS,
-			StatusEffects.NAUSEA, StatusEffects.HUNGER, StatusEffects.LEVITATION,
-			StatusEffects.DARKNESS);
-
+	// check every tick if a player holds a charged totem
 	public static void registerProtection() {
 		ServerTickEvents.END_SERVER_TICK.register(server -> {
 			for (ServerPlayerEntity player : server.getPlayerManager().getPlayerList()) {
-				cleanseIfCharged(player, player.getMainHandStack());
-				cleanseIfCharged(player, player.getOffHandStack());
+				cleanse(player, player.getMainHandStack());
+				cleanse(player, player.getOffHandStack());
 			}
 		});
 	}
 
-	private static void cleanseIfCharged(ServerPlayerEntity player, ItemStack stack) {
-		if (!(stack.getItem() instanceof LifeTotemItem) || getCharge(stack) <= 0) {
+	// if charged and player has a bad effect, remove the bad effects for 1 charge
+	private static void cleanse(ServerPlayerEntity player, ItemStack stack) {
+		if (getCharge(stack) <= 0) {
 			return;
 		}
 
-		boolean cleansed = false;
-		for (RegistryEntry<StatusEffect> effect : BAD_EFFECTS) {
-			if (player.hasStatusEffect(effect)) {
-				player.removeStatusEffect(effect);
-				cleansed = true;
-			}
-		}
-		if (!cleansed) {
+		boolean bad = player.hasStatusEffect(StatusEffects.POISON)
+				|| player.hasStatusEffect(StatusEffects.WITHER)
+				|| player.hasStatusEffect(StatusEffects.SLOWNESS)
+				|| player.hasStatusEffect(StatusEffects.MINING_FATIGUE)
+				|| player.hasStatusEffect(StatusEffects.WEAKNESS)
+				|| player.hasStatusEffect(StatusEffects.BLINDNESS)
+				|| player.hasStatusEffect(StatusEffects.NAUSEA)
+				|| player.hasStatusEffect(StatusEffects.HUNGER)
+				|| player.hasStatusEffect(StatusEffects.LEVITATION)
+				|| player.hasStatusEffect(StatusEffects.DARKNESS);
+
+		if (!bad) {
 			return;
 		}
+
+		player.removeStatusEffect(StatusEffects.POISON);
+		player.removeStatusEffect(StatusEffects.WITHER);
+		player.removeStatusEffect(StatusEffects.SLOWNESS);
+		player.removeStatusEffect(StatusEffects.MINING_FATIGUE);
+		player.removeStatusEffect(StatusEffects.WEAKNESS);
+		player.removeStatusEffect(StatusEffects.BLINDNESS);
+		player.removeStatusEffect(StatusEffects.NAUSEA);
+		player.removeStatusEffect(StatusEffects.HUNGER);
+		player.removeStatusEffect(StatusEffects.LEVITATION);
+		player.removeStatusEffect(StatusEffects.DARKNESS);
 
 		setCharge(stack, getCharge(stack) - 1);
 		player.heal(2.0f);
