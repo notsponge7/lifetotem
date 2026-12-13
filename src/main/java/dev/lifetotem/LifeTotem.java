@@ -34,6 +34,8 @@ public class LifeTotem implements ModInitializer {
 						.maxCount(1)
 						.maxDamage(TOTEM_DURABILITY)));
 
+		LifeTotemItem.registerProtection();
+
 		// adding the totem into the tools tab on creative
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(content -> {
 			content.add(LIFE_TOTEM);
