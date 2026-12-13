@@ -9,7 +9,7 @@
 	"key": {
 		"F": "#minecraft:flowers",
 		"P": "#minecraft:planks",
-		"T": "minecraft:totem_of_undying"
+		"T": "lifetotem:old_cravings"
 	},
 	"result": {
 		"id": "lifetotem:life_totem",

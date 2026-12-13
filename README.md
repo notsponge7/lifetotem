@@ -7,7 +7,7 @@ Fabric API 0.141.7+1.21.11 · Java 21+ · Client + dedicated server (`environmen
 
 > **Status:** playable early version. Right-click grass with the Life Totem to
 > turn it to dirt, heal a little, and spend 1 durability. Survival-craftable
-> (flowers + planks + a totem of undying). No published release yet.
+> (flowers + planks + an Old Craving from a village chest). No published release yet.
 
 ## Preview
 
@@ -15,10 +15,11 @@ Fabric API 0.141.7+1.21.11 · Java 21+ · Client + dedicated server (`environmen
 
 ## Crafting (Survival)
 
-<p align="center"><img src="docs/recipe.png" width="240" alt="Life Totem crafting recipe: any flowers in the corners, any planks on the edges, totem of undying in the center"></p>
+<p align="center"><img src="docs/recipe.png" width="240" alt="Life Totem crafting recipe: any flowers in the corners, any planks on the edges, Old Cravings in the center"></p>
 
-Any flowers in the corners, any planks on the edges, and a totem of undying in
-the center. Needs a crafting table — it is a 3×3 recipe.
+Any flowers in the corners, any planks on the edges, and an Old Craving in the
+center. Needs a crafting table — it is a 3×3 recipe. Old Cravings are found
+randomly in village chests (not craftable).
 
 ## Install (players)
 
