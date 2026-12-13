@@ -160,8 +160,11 @@ public class LifeTotemItem extends Item {
 		player.removeStatusEffect(StatusEffects.LEVITATION);
 		player.removeStatusEffect(StatusEffects.DARKNESS);
 
-		setCharge(stack, getCharge(stack) - 1);
-		player.heal(2.0f);
+		int charge = getCharge(stack);
+		setCharge(stack, charge - 1);
+
+		// heal 1 heart (2 hp) for each charge you had
+		player.heal(2.0f * charge);
 		player.sendMessage(Text.literal("Life Totem used a charge to cleanse negative effects!"), true);
 
 		ServerWorld serverWorld = player.getEntityWorld();
