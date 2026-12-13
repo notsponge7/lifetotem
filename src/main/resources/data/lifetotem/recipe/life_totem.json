@@ -8,8 +8,8 @@
 	],
 	"key": {
 		"F": "#minecraft:flowers",
-		"P": "minecraft:oak_log",
-		"T": "lifetotem:old_cravings"
+		"P": "#minecraft:planks",
+		"T": "minecraft:totem_of_undying"
 	},
 	"result": {
 		"id": "lifetotem:life_totem",
