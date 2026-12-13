@@ -18,13 +18,6 @@
 			"dev.lifetotem.client.LifeTotemClient"
 		]
 	},
-	"mixins": [
-		"lifetotem.mixins.json",
-		{
-			"config": "lifetotem.client.mixins.json",
-			"environment": "client"
-		}
-	],
 	"depends": {
 		"fabricloader": ">=0.20.1",
 		"minecraft": "~1.21.11",

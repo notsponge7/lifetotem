@@ -1,5 +1,7 @@
 # LifeTotem
 
+![Build](https://github.com/notsponge7/lifetotem/actions/workflows/build.yml/badge.svg)
+
 A Minecraft **Fabric** mod for **Minecraft 1.21.11** — a mod about life and totems.
 
 **Platform:** Minecraft: Java Edition 1.21.11 · Fabric Loader 0.20.1 ·
