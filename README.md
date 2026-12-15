@@ -32,6 +32,15 @@ blindness, nausea, hunger, levitation, and darkness.
 
 <p align="center"><img src="docs/life_totem.png" width="128" alt="Life Totem"></p>
 
+## Screenshots
+
+<p align="center"><img src="docs/hero.png" width="560" alt="Holding a charged, glinting Life Totem in-game"></p>
+
+<p align="center">
+  <img src="docs/steal-life.png" width="400" alt="Right-clicking grass with the Life Totem: the grass turns to dirt, green sparkles appear, and the action bar reads Stole life from the grass (charge 2/3)">
+  <img src="docs/cleanse.png" width="400" alt="Action bar reads Life Totem used a charge to cleanse negative effects!">
+</p>
+
 ## Crafting (Survival)
 
 <p align="center"><img src="docs/recipe.png" width="240" alt="Life Totem crafting recipe: any flowers in the corners, any planks on the edges, Old Cravings in the center"></p>
@@ -110,7 +119,7 @@ src/
   main/resources/data/lifetotem/      crafting recipe
   main/resources/fabric.mod.json      mod metadata
   client/java/dev/lifetotem/client/   LifeTotemClient.java
-docs/                                 preview images and Modrinth draft
+docs/                                 screenshots, item/recipe images and Modrinth draft
 .github/workflows/build.yml           CI build
 ```
 

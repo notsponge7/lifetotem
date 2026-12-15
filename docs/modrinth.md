@@ -40,4 +40,4 @@ Source: https://github.com/notsponge7/lifetotem
 - Environment: Client + Server
 - License: CC0-1.0
 - File: lifetotem-1.0.0.jar (attach to the GitHub release)
-- Gallery: docs/life_totem.png, docs/recipe.png, plus an in-game screenshot
+- Gallery: docs/hero.png, docs/steal-life.png, docs/cleanse.png, docs/recipe.png, docs/life_totem.png
