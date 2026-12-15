@@ -30,7 +30,8 @@ Old Cravings are found randomly in village chests — they are not craftable.
 - Fabric Loader + Fabric API
 
 ## Notes
-Early version. Works in singleplayer and on dedicated servers.
+Early version. Works in singleplayer and on dedicated servers. No published
+release yet; build from source or attach the jar to a GitHub release.
 Source: https://github.com/notsponge7/lifetotem
 
 ## Upload settings
@@ -38,5 +39,5 @@ Source: https://github.com/notsponge7/lifetotem
 - Game version: 1.21.11
 - Environment: Client + Server
 - License: CC0-1.0
-- File: lifetotem-1.0.0.jar (Release)
+- File: lifetotem-1.0.0.jar (attach to the GitHub release)
 - Gallery: docs/life_totem.png, docs/recipe.png, plus an in-game screenshot

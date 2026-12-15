@@ -16,9 +16,12 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.util.Identifier;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class LifeTotem implements ModInitializer {
 	public static final String MOD_ID = "lifetotem";
+	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
 	// da durability 50 uses 1
 	public static final int TOTEM_DURABILITY = 50;
@@ -62,13 +65,13 @@ public class LifeTotem implements ModInitializer {
 			content.add(OLD_CRAVINGS);
 		});
 
-		System.out.println("Life totem loaded successfully");
+		LOGGER.info("Life totem loaded successfully");
 	}
 
 	// put old cravings in village chests randomly
 	public static void registerVillageLoot() {
 		LootTableEvents.MODIFY.register((key, builder, source) -> {
-			if (!key.getValue().getPath().startsWith("chests/village/")) {
+			if (!source.isBuiltin() || !key.getValue().getPath().startsWith("chests/village/")) {
 				return;
 			}
 			builder.pool(LootPool.builder()

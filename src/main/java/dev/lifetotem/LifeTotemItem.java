@@ -74,7 +74,7 @@ public class LifeTotemItem extends Item {
 
 			// player gets healed on the use
 			player.heal(2.0f);
-			player.sendMessage(Text.literal("stealed life from the grass (charge "
+			player.sendMessage(Text.literal("Stole life from the grass (charge "
 					+ Math.min(MAX_CHARGE, getCharge(context.getStack()) + 1) + "/" + MAX_CHARGE + ")"), true);
 
 			// green sparkles fly up
@@ -130,7 +130,7 @@ public class LifeTotemItem extends Item {
 
 	// if charged and player has a bad effect, remove the bad effects for 1 charge
 	private static void cleanse(ServerPlayerEntity player, ItemStack stack) {
-		if (getCharge(stack) <= 0) {
+		if (!(stack.getItem() instanceof LifeTotemItem) || getCharge(stack) <= 0) {
 			return;
 		}
 
