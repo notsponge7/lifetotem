@@ -1,0 +1,6 @@
+{
+	"variants": {
+		"lit=false": { "model": "minecraft:block/soul_lantern" },
+		"lit=true": { "model": "minecraft:block/lantern" }
+	}
+}

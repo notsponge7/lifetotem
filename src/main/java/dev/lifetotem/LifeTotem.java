@@ -5,6 +5,8 @@ package dev.lifetotem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.minecraft.block.Block;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.loot.LootPool;
@@ -23,27 +25,32 @@ public class LifeTotem implements ModInitializer {
 	public static final String MOD_ID = "lifetotem";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// da durability 50 uses 1
-	public static final int TOTEM_DURABILITY = 50;
+	// da placeable totem block (part 1 of the overhaul)
+	public static Block LIFE_TOTEM_BLOCK;
 
-	// makin the game know of the item
-	public static Item LIFE_TOTEM;
-
-	// the crafting piece you find in villages
+	// the crafting piece you find in villages (still here till part 4 swaps the recipe)
 	public static Item OLD_CRAVINGS;
 
 	@Override
 	public void onInitialize() {
-		// Register the item during initialization
-		Identifier lifeTotemId = Identifier.of(MOD_ID, "life_totem");
-		RegistryKey<Item> lifeTotemKey = RegistryKey.of(RegistryKeys.ITEM, lifeTotemId);
-		LIFE_TOTEM = Registry.register(
+		// makin the game know of the block
+		Identifier blockId = Identifier.of(MOD_ID, "life_totem");
+		RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, blockId);
+		LIFE_TOTEM_BLOCK = Registry.register(
+				Registries.BLOCK,
+				blockKey,
+				new LifeTotemBlock(Block.Settings.create()
+						.registryKey(blockKey)
+						.strength(1.5f)
+						// awake = light 15, asleep = no light. nothing turns it on yet, thats part 2
+						.luminance(state -> state.get(LifeTotemBlock.LIT) ? 15 : 0)));
+
+		// and the item so u can hold it and place it
+		RegistryKey<Item> blockItemKey = RegistryKey.of(RegistryKeys.ITEM, blockId);
+		Registry.register(
 				Registries.ITEM,
-				lifeTotemKey,
-				new LifeTotemItem(new Item.Settings()
-						.registryKey(lifeTotemKey)
-						.maxCount(1)
-						.maxDamage(TOTEM_DURABILITY)));
+				blockItemKey,
+				new BlockItem(LIFE_TOTEM_BLOCK, new Item.Settings().registryKey(blockItemKey)));
 
 		Identifier oldCravingsId = Identifier.of(MOD_ID, "old_cravings");
 		RegistryKey<Item> oldCravingsKey = RegistryKey.of(RegistryKeys.ITEM, oldCravingsId);
@@ -52,12 +59,11 @@ public class LifeTotem implements ModInitializer {
 				oldCravingsKey,
 				new Item(new Item.Settings().registryKey(oldCravingsKey)));
 
-		LifeTotemItem.registerProtection();
 		registerVillageLoot();
 
-		// adding the totem into the tools tab on creative
-		ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(content -> {
-			content.add(LIFE_TOTEM);
+		// adding the totem into the functional tab on creative
+		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(content -> {
+			content.add(LIFE_TOTEM_BLOCK);
 		});
 
 		// adding old cravings into ingredients tab on creative
