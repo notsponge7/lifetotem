@@ -20,7 +20,7 @@ import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 
-// da placeable totem block : just a block that can be asleep or lit
+// the placeable totem block : just a block that can be asleep or lit
 public class LifeTotemBlock extends BlockWithEntity {
 	// "lit" is the name the game uses it must match the JSON variants
 	public static final BooleanProperty LIT = BooleanProperty.of("lit");

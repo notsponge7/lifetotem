@@ -2,9 +2,15 @@ package dev.lifetotem;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
 // da brains of the totem - remembers how much fuel it ate
@@ -52,6 +58,26 @@ public class LifeTotemBlockEntity extends BlockEntity {
 			if (be.fuel <= 0) {
 				world.setBlockState(pos, state.with(LifeTotemBlock.LIT, false));
 			}
+		}
+		// every 40 ticks (2 seconds) da awake totem does its helpin stuff
+		if (be.fuel > 0 && world.getTime() % 40 == 0) {
+			pulseHelp(world, pos);
+		}
+	}
+
+	// da hearth pulse: feed ur friends, zap da unfriendlies
+	private static void pulseHelp(World world, BlockPos pos) {
+		// anyone within 12 blocks gets regen + speed, refreshed every pulse so it never runs out near da totem
+		Box auraBox = new Box(pos).expand(12);
+		for (ServerPlayerEntity player : world.getEntitiesByClass(ServerPlayerEntity.class, auraBox, player -> true)) {
+			player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 0));
+			player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 0));
+		}
+
+		// hostiles within 5 blocks take 1 magic damage (magic goes thru armor, rude but fair)
+		Box guardBox = new Box(pos).expand(5);
+		for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, guardBox, mob -> mob instanceof HostileEntity)) {
+			mob.serverDamage(world.getDamageSources().magic(), 1.0f);
 		}
 	}
 
