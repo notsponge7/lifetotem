@@ -13,6 +13,7 @@ import net.minecraft.item.Items;
 import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -24,16 +25,18 @@ import net.minecraft.world.World;
 public class LifeTotemBlock extends BlockWithEntity {
 	// "lit" is the name the game uses it must match the JSON variants
 	public static final BooleanProperty LIT = BooleanProperty.of("lit");
+	// how bright da flame burns: 0 = asleep, 16 = stuffed wit wood. every log = +1 light
+	public static final IntProperty GLOW = IntProperty.of("glow", 0, 16);
 
 	public LifeTotemBlock(Settings settings) {
 		super(settings);
 		// every totem starts asleep when you place it
-		setDefaultState(getStateManager().getDefaultState().with(LIT, false));
+		setDefaultState(getStateManager().getDefaultState().with(LIT, false).with(GLOW, 0));
 	}
 
 	@Override
 	protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-		builder.add(LIT);
+		builder.add(LIT, GLOW);
 	}
 
 	// the codec so the game can rebuild dis block from data (1.21.11 wants dis)
@@ -78,7 +81,10 @@ public class LifeTotemBlock extends BlockWithEntity {
 			stack.decrement(1);
 		}
 		be.addFuel(1);
-		world.setBlockState(pos, state.with(LIT, true));
+		// feeding also makes dis totem ur home anchor for the soul pull
+		player.setAttached(LifeTotemBlockEntity.ANCHOR,
+				world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
+		world.setBlockState(pos, state.with(LIT, true).with(GLOW, LifeTotemBlockEntity.glowLevelForFuel(be.getFuel())));
 		player.sendMessage(Text.literal("nom.. fuel " + be.getFuel() + "/" + LifeTotemBlockEntity.MAX_FUEL), true);
 		return ActionResult.CONSUME;
 	}

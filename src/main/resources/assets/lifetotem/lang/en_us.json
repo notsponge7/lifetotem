@@ -1,5 +1,7 @@
 {
 	"block.lifetotem.life_totem": "Life Totem",
+	"effect.lifetotem.life_source": "Life Source",
+	"effect.lifetotem.life_source_off": "Life Source (sleeping)",
 	"item.lifetotem.life_totem": "Life Totem",
 	"item.lifetotem.old_cravings": "Old Cravings"
 }

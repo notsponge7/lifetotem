@@ -1,15 +1,14 @@
 {
 	"type": "minecraft:crafting_shaped",
-	"category": "equipment",
+	"category": "misc",
 	"pattern": [
-		"FPF",
-		"PTP",
-		"FPF"
+		" C ",
+		"CSC",
+		" C "
 	],
 	"key": {
-		"F": "#minecraft:flowers",
-		"P": "#minecraft:planks",
-		"T": "lifetotem:old_cravings"
+		"C": "minecraft:cobblestone",
+		"S": "minecraft:soul_lantern"
 	},
 	"result": {
 		"id": "lifetotem:life_totem",

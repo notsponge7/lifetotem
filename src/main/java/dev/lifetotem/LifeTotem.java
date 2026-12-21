@@ -2,12 +2,15 @@
 
 package dev.lifetotem;
 
+import java.util.Set;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -19,7 +22,12 @@ import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,11 +35,17 @@ public class LifeTotem implements ModInitializer {
 	public static final String MOD_ID = "lifetotem";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// da placeable totem block (part 1 of the overhaul)
+	// the placeable totem block (part 1 of the remake)
 	public static Block LIFE_TOTEM_BLOCK;
 
-	// da type so the game knows our block entity (part 2 of the overhaul)
+	// da type so the game knows our block entity (part 2 of the remake)
 	public static BlockEntityType<LifeTotemBlockEntity> LIFE_TOTEM_BLOCK_ENTITY_TYPE;
+
+	// da badge effect dat shows da totem is workin
+	public static RegistryEntry<StatusEffect> LIFE_SOURCE;
+
+	// da snoozin badge when da totem is off (asleep logo)
+	public static RegistryEntry<StatusEffect> LIFE_SOURCE_OFF;
 
 	// the crafting piece you find in villages (still here till part 4 swaps the
 	// recipe)
@@ -49,7 +63,9 @@ public class LifeTotem implements ModInitializer {
 						.registryKey(blockKey)
 						.strength(1.5f)
 						// awake = light 15, asleep = no light. nothing turns it on yet, thats part 2
-						.luminance(state -> state.get(LifeTotemBlock.LIT) ? 15 : 0)));
+						// brighter wit every log: glow 0 = dark, den +1 light per wood till full 15
+						.luminance(state -> state.get(LifeTotemBlock.GLOW) == 0 ? 0
+								: Math.min(15, 4 + state.get(LifeTotemBlock.GLOW)))));
 
 		// and the item so u can hold it and place it
 		RegistryKey<Item> blockItemKey = RegistryKey.of(RegistryKeys.ITEM, blockId);
@@ -64,6 +80,16 @@ public class LifeTotem implements ModInitializer {
 				Identifier.of(MOD_ID, "life_totem"),
 				FabricBlockEntityTypeBuilder.create(LifeTotemBlockEntity::new, LIFE_TOTEM_BLOCK).build());
 
+		// makin the game know of da life source effect
+		LIFE_SOURCE = Registry.registerReference(
+				Registries.STATUS_EFFECT,
+				RegistryKey.of(RegistryKeys.STATUS_EFFECT, Identifier.of(MOD_ID, "life_source")),
+				new LifeSourceEffect());
+		LIFE_SOURCE_OFF = Registry.registerReference(
+				Registries.STATUS_EFFECT,
+				RegistryKey.of(RegistryKeys.STATUS_EFFECT, Identifier.of(MOD_ID, "life_source_off")),
+				new LifeSourceEffect(false));
+
 		Identifier oldCravingsId = Identifier.of(MOD_ID, "old_cravings");
 		RegistryKey<Item> oldCravingsKey = RegistryKey.of(RegistryKeys.ITEM, oldCravingsId);
 		OLD_CRAVINGS = Registry.register(
@@ -72,6 +98,7 @@ public class LifeTotem implements ModInitializer {
 				new Item(new Item.Settings().registryKey(oldCravingsKey)));
 
 		registerVillageLoot();
+		registerSoulPull();
 
 		// adding the totem into the functional tab on creative
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(content -> {
@@ -84,6 +111,47 @@ public class LifeTotem implements ModInitializer {
 		});
 
 		LOGGER.info("Life totem loaded successfully");
+	}
+
+	// the soul pull: die far away, wake up at ur totem (costs 5 fuel, works in
+	// every dimension unlike beds)
+	public static void registerSoulPull() {
+		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			String anchor = newPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
+			if (anchor == null || anchor.isBlank()) {
+				return;
+			}
+			String[] parts = anchor.split("\\|");
+			if (parts.length != 4) {
+				return;
+			}
+			Identifier dimId = Identifier.tryParse(parts[0]);
+			if (dimId == null) {
+				return;
+			}
+			ServerWorld targetWorld = ((ServerWorld) newPlayer.getEntityWorld()).getServer()
+					.getWorld(RegistryKey.of(RegistryKeys.WORLD, dimId));
+			if (targetWorld == null) {
+				return;
+			}
+			BlockPos anchorPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+					Integer.parseInt(parts[3]));
+			if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
+				return;
+			}
+			if (be.getFuel() < 5) {
+				newPlayer.sendMessage(Text.literal("da totem is too hungry to pull ur soul.. (needs 5 fuel)"), false);
+				return;
+			}
+			// === YOUR TURN: write da last few lines here (part 4, yours to finish) ===
+			// 1) pay da price: be.addFuel(-5);
+			// 2) teleport home: newPlayer.teleport(targetWorld, anchorPos.getX() + 0.5,
+			// anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5, Set.of(), newPlayer.getYaw(),
+			// newPlayer.getPitch(), true);
+			// 3) no fall damage: newPlayer.fallDistance = 0;
+			// 4) tell da player: newPlayer.sendMessage(Text.literal("da totem pulled ur
+			// soul home.."), false);
+		});
 	}
 
 	// put old cravings in village chests randomly
