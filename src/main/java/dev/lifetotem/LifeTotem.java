@@ -5,7 +5,9 @@ package dev.lifetotem;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.Block;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -28,12 +30,16 @@ public class LifeTotem implements ModInitializer {
 	// da placeable totem block (part 1 of the overhaul)
 	public static Block LIFE_TOTEM_BLOCK;
 
-	// the crafting piece you find in villages (still here till part 4 swaps the recipe)
+	// da type so the game knows our block entity (part 2 of the overhaul)
+	public static BlockEntityType<LifeTotemBlockEntity> LIFE_TOTEM_BLOCK_ENTITY_TYPE;
+
+	// the crafting piece you find in villages (still here till part 4 swaps the
+	// recipe)
 	public static Item OLD_CRAVINGS;
 
 	@Override
 	public void onInitialize() {
-		// makin the game know of the block
+		// making the game know of the block
 		Identifier blockId = Identifier.of(MOD_ID, "life_totem");
 		RegistryKey<Block> blockKey = RegistryKey.of(RegistryKeys.BLOCK, blockId);
 		LIFE_TOTEM_BLOCK = Registry.register(
@@ -51,6 +57,12 @@ public class LifeTotem implements ModInitializer {
 				Registries.ITEM,
 				blockItemKey,
 				new BlockItem(LIFE_TOTEM_BLOCK, new Item.Settings().registryKey(blockItemKey)));
+
+		// making the game know how to spawn da totem brains
+		LIFE_TOTEM_BLOCK_ENTITY_TYPE = Registry.register(
+				Registries.BLOCK_ENTITY_TYPE,
+				Identifier.of(MOD_ID, "life_totem"),
+				FabricBlockEntityTypeBuilder.create(LifeTotemBlockEntity::new, LIFE_TOTEM_BLOCK).build());
 
 		Identifier oldCravingsId = Identifier.of(MOD_ID, "old_cravings");
 		RegistryKey<Item> oldCravingsKey = RegistryKey.of(RegistryKeys.ITEM, oldCravingsId);
