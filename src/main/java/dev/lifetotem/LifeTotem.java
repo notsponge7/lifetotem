@@ -11,6 +11,8 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.effect.StatusEffect;
+import net.minecraft.entity.effect.StatusEffectInstance;
+import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
@@ -18,12 +20,15 @@ import net.minecraft.loot.LootPool;
 import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
 import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
@@ -62,6 +67,9 @@ public class LifeTotem implements ModInitializer {
 				new LifeTotemBlock(Block.Settings.create()
 						.registryKey(blockKey)
 						.strength(1.5f)
+						// totem model dont fill da whole block, so mark it non opaque
+						// or da ground under it gets culled n looks broken
+						.nonOpaque()
 						// awake = light 15, asleep = no light. nothing turns it on yet, thats part 2
 						// brighter wit every log: glow 0 = dark, den +1 light per wood till full 15
 						.luminance(state -> state.get(LifeTotemBlock.GLOW) == 0 ? 0
@@ -72,7 +80,7 @@ public class LifeTotem implements ModInitializer {
 		Registry.register(
 				Registries.ITEM,
 				blockItemKey,
-				new BlockItem(LIFE_TOTEM_BLOCK, new Item.Settings().registryKey(blockItemKey)));
+				new LifeTotemBlockItem(LIFE_TOTEM_BLOCK, new Item.Settings().registryKey(blockItemKey)));
 
 		// making the game know how to spawn da totem brains
 		LIFE_TOTEM_BLOCK_ENTITY_TYPE = Registry.register(
@@ -139,18 +147,35 @@ public class LifeTotem implements ModInitializer {
 			if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
 				return;
 			}
-			if (be.getFuel() < 5) {
-				newPlayer.sendMessage(Text.literal("da totem is too hungry to pull ur soul.. (needs 5 fuel)"), false);
+			// da price depends on how far ur soul travels: 3 fuel base, +2 for another
+			// dimension, +1 per 1000 blocks (max +3)
+			ServerWorld fromWorld = (ServerWorld) newPlayer.getEntityWorld();
+			boolean crossDimension = fromWorld != targetWorld;
+			double dx = newPlayer.getX() - (anchorPos.getX() + 0.5);
+			double dy = newPlayer.getY() - (anchorPos.getY() + 1.0);
+			double dz = newPlayer.getZ() - (anchorPos.getZ() + 0.5);
+			double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+			int cost = 3 + (crossDimension ? 2 : 0) + Math.min(3, (int) (distance / 1000.0));
+			if (be.getFuel() < cost) {
+				newPlayer.sendMessage(Text.literal(
+						"da totem is too hungry to pull ur soul.. (needs " + cost + " fuel)"), false);
 				return;
 			}
-			// === YOUR TURN: write da last few lines here (part 4, yours to finish) ===
-			// 1) pay da price: be.addFuel(-5);
-			// 2) teleport home: newPlayer.teleport(targetWorld, anchorPos.getX() + 0.5,
-			// anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5, Set.of(), newPlayer.getYaw(),
-			// newPlayer.getPitch(), true);
-			// 3) no fall damage: newPlayer.fallDistance = 0;
-			// 4) tell da player: newPlayer.sendMessage(Text.literal("da totem pulled ur
-			// soul home.."), false);
+			// da price: fuel gone, soul comes home
+			be.addFuel(-cost);
+			newPlayer.teleport(targetWorld, anchorPos.getX() + 0.5, anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5,
+					Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), true);
+			newPlayer.fallDistance = 0;
+			// ur soul just got yanked across da world, so ur a lil shielded after
+			newPlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 200, 1));
+			newPlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
+			// big green totem swirl + blue flames + classic totem pop sound so da pull feels epic
+			targetWorld.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING, newPlayer.getX(), newPlayer.getY() + 1.0,
+					newPlayer.getZ(), 50, 0.4, 0.8, 0.4, 0.35);
+			targetWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, newPlayer.getX(), newPlayer.getY() + 1.0,
+					newPlayer.getZ(), 16, 0.35, 0.5, 0.35, 0.05);
+			targetWorld.playSound(null, anchorPos, SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1.0f, 1.0f);
+			newPlayer.sendMessage(Text.literal("da totem pulled ur soul home.. (-" + cost + " fuel)"), false);
 		});
 	}
 

@@ -11,6 +11,9 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.storage.ReadView;
 import net.minecraft.storage.WriteView;
 import net.minecraft.util.Identifier;
@@ -48,7 +51,8 @@ public class LifeTotemBlockEntity extends BlockEntity {
 		markDirty();
 	}
 
-	// how bright it burns: literally 1 glow per log fed, so every nom makes da light better
+	// how bright it burns: literally 1 glow per log fed, so every nom makes da
+	// light better
 	public static int glowLevelForFuel(int fuel) {
 		return Math.max(0, Math.min(MAX_FUEL, fuel));
 	}
@@ -67,18 +71,45 @@ public class LifeTotemBlockEntity extends BlockEntity {
 		}
 		if (be.fuel <= 0) {
 			be.age = 0;
+			// sleepy totem = slow dark soul wisps driftin up
+			if (world.getTime() % 60 == 0) {
+				((ServerWorld) world).spawnParticles(ParticleTypes.SCULK_SOUL,
+						pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, 1, 0.2, 0.2, 0.2, 0.0);
+			}
 			// sleepin totem = off badge on nearby players so u SEE dat its off
 			if (world.getTime() % 40 == 0) {
 				pulseOff(world, pos);
 			}
 			return;
 		}
-		// campfire trick wit soul fire: little blue flames dat dance upward so da light looks alive n movin.
-		// more wood = more flames, n dey start inside da core n float up thru da top hole
+		// campfire trick part 2: flickery blue flames dat wiggle, more wood = more
+		// flames n sparkles (kept low so it dont spam da screen)
 		if (world.getTime() % 4 == 0) {
-			((net.minecraft.server.world.ServerWorld) world).spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
-					pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5,
-					1 + glow / 4, 0.18, 0.3, 0.18, 0.06);
+			ServerWorld serverWorld = (ServerWorld) world;
+			int flames = 1 + glow / 4;
+			for (int i = 0; i < flames; i++) {
+				double ox = (Math.random() - 0.5) * 0.4;
+				double oz = (Math.random() - 0.5) * 0.4;
+				serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+						pos.getX() + 0.5 + ox, pos.getY() + 0.9, pos.getZ() + 0.5 + oz,
+						1, 0.05, 0.1, 0.05, 0.04 + Math.random() * 0.04);
+			}
+			// campfire smoke puff every 4 seconds
+			if (world.getTime() % 80 == 0) {
+				serverWorld.spawnParticles(ParticleTypes.SMOKE,
+						pos.getX() + 0.5, pos.getY() + 1.3, pos.getZ() + 0.5,
+						1, 0.1, 0.1, 0.1, 0.03);
+			}
+		}
+		// 12+ wood: 1 lil soul ember orbits da totem
+		if (glow >= 12 && world.getTime() % 6 == 0) {
+			ServerWorld serverWorld = (ServerWorld) world;
+			double a = world.getTime() * 0.25;
+			serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+					pos.getX() + 0.5 + Math.cos(a) * 0.8,
+					pos.getY() + 0.7 + Math.sin(world.getTime() * 0.1) * 0.25,
+					pos.getZ() + 0.5 + Math.sin(a) * 0.8,
+					1, 0.0, 0.01, 0.0, 0.005);
 		}
 		be.age++;
 		if (be.age >= BURN_TICKS) {
@@ -86,13 +117,20 @@ public class LifeTotemBlockEntity extends BlockEntity {
 			be.fuel--;
 			be.markDirty();
 		}
+		// every 5 seconds da awake totem crackles like a cozy campfire (louder when
+		// stuffed)
+		if (world.getTime() % 100 == 0) {
+			world.playSound(null, pos, SoundEvents.BLOCK_CAMPFIRE_CRACKLE, SoundCategory.BLOCKS,
+					0.3f + glow * 0.015f, 1.0f + glow * 0.01f);
+		}
 		// every 40 ticks (2 seconds) da awake totem does its helpin stuff
 		if (be.fuel > 0 && world.getTime() % 40 == 0) {
-			pulseHelp(world, pos);
+			pulseHelp(world, pos, glow);
 		}
 	}
 
-	// sleepin totem pulse: nearby players get da OFF badge (asleep logo) n lose da on badge
+	// sleepin totem pulse: nearby players get da OFF badge (asleep logo) n lose da
+	// on badge
 	private static void pulseOff(World world, BlockPos pos) {
 		Box auraBox = new Box(pos).expand(12);
 		for (ServerPlayerEntity player : world.getEntitiesByClass(ServerPlayerEntity.class, auraBox, player -> true)) {
@@ -102,25 +140,66 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	}
 
 	// da hearth pulse: feed ur friends, zap da unfriendlies
-	private static void pulseHelp(World world, BlockPos pos) {
+	// da more wood in da belly (higher glow), da more effects it hands out
+	private static void pulseHelp(World world, BlockPos pos, int glow) {
+		ServerWorld serverWorld = (ServerWorld) world;
+		// small heartbeat ring so u can feel da pulse without da screen spam
+		for (int i = 0; i < 8; i++) {
+			double a = i * Math.PI / 4.0;
+			serverWorld.spawnParticles(ParticleTypes.SOUL,
+					pos.getX() + 0.5 + Math.cos(a) * 1.2, pos.getY() + 0.3,
+					pos.getZ() + 0.5 + Math.sin(a) * 1.2,
+					1, 0, 0.04, 0, 0.01);
+		}
 		// anyone within 12 blocks gets regen + speed, refreshed every pulse so it never
 		// runs out near the totem
 		Box auraBox = new Box(pos).expand(12);
 		for (ServerPlayerEntity player : world.getEntitiesByClass(ServerPlayerEntity.class, auraBox, player -> true)) {
 			player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 0));
 			player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 0));
-			// + da life source badge (awake logo) so u can see da totem is workin, off badge goes away
+			// + da life source badge (awake logo) so u can see da totem is workin, off
+			// badge goes away. level on da badge = how stuffed da totem is (I / II / III)
+			int tier = glow >= 12 ? 2 : glow >= 8 ? 1 : 0;
 			player.removeStatusEffect(LifeTotem.LIFE_SOURCE_OFF);
-			player.addStatusEffect(new StatusEffectInstance(LifeTotem.LIFE_SOURCE, 60, 0));
+			player.addStatusEffect(new StatusEffectInstance(LifeTotem.LIFE_SOURCE, 60, tier));
+			// half full (8+ wood): toughness bonus
+			if (glow >= 8) {
+				player.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 60, 0));
+			}
+			// near full (12+ wood): fireproof + can see in da dark
+			if (glow >= 12) {
+				player.addStatusEffect(new StatusEffectInstance(StatusEffects.FIRE_RESISTANCE, 60, 0));
+				player.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, 60, 0));
+			}
+			// maxed (16): extra shield + faster hands
+			if (glow >= LifeTotemBlockEntity.MAX_FUEL) {
+				player.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 60, 0));
+				player.addStatusEffect(new StatusEffectInstance(StatusEffects.HASTE, 60, 0));
+			}
 		}
 
 		// hostiles within 5 blocks catch fire (burning effects, renewed every pulse so
-		// dey stay crispy)
+		// dey stay crispy), n a stuffed totem slows dem down too
 		Box guardBox = new Box(pos).expand(5);
 		for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, guardBox, mob -> mob instanceof HostileEntity)) {
 			mob.setOnFireFor(3.0f);
-			((net.minecraft.server.world.ServerWorld) world).spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
-					mob.getX(), mob.getY() + 1.0, mob.getZ(), 4, 0.3, 0.4, 0.3, 0.05);
+			if (glow >= 12) {
+				mob.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 60, 0));
+			}
+			// soul beam from da totem to da mob so u SEE it zappin (short n thin)
+			double sx = pos.getX() + 0.5;
+			double sy = pos.getY() + 1.2;
+			double sz = pos.getZ() + 0.5;
+			for (int step = 1; step <= 5; step++) {
+				double t = step / 5.0;
+				serverWorld.spawnParticles(ParticleTypes.SOUL,
+						sx + (mob.getX() - sx) * t,
+						sy + (mob.getY() + 0.8 - sy) * t,
+						sz + (mob.getZ() - sz) * t,
+						1, 0.02, 0.02, 0.02, 0.01);
+			}
+			serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
+					mob.getX(), mob.getY() + 1.0, mob.getZ(), 3, 0.3, 0.4, 0.3, 0.05);
 		}
 	}
 

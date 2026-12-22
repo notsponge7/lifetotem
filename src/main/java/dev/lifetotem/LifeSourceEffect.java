@@ -27,11 +27,18 @@ public class LifeSourceEffect extends StatusEffect {
 	}
 
 	// little blue soul flames floatin round u = proof da totem got ur back
+	// more fuel = higher amplifier = a few more sparkles (but never a screen full)
 	@Override
 	public boolean applyUpdateEffect(ServerWorld world, LivingEntity entity, int amplifier) {
 		world.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME,
 				entity.getX(), entity.getY() + 1.2, entity.getZ(),
-				2, 0.4, 0.6, 0.4, 0.02);
+				1 + amplifier, 0.4, 0.6, 0.4, 0.02);
+		// high tier totem (III) adds a rare green totem sparkle
+		if (amplifier >= 2 && world.getTime() % 20 == 0) {
+			world.spawnParticles(ParticleTypes.TOTEM_OF_UNDYING,
+					entity.getX(), entity.getY() + 1.3, entity.getZ(),
+					1, 0.3, 0.4, 0.3, 0.01);
+		}
 		return true;
 	}
 }

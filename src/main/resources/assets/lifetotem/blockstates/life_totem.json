@@ -8,14 +8,14 @@
 		"glow=5": { "model": "lifetotem:block/life_totem_awake" },
 		"glow=6": { "model": "lifetotem:block/life_totem_awake" },
 		"glow=7": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=8": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=9": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=10": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=11": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=12": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=13": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=14": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=15": { "model": "lifetotem:block/life_totem_awake" },
-		"glow=16": { "model": "lifetotem:block/life_totem_awake" }
+		"glow=8": { "model": "lifetotem:block/life_totem_awake_mid" },
+		"glow=9": { "model": "lifetotem:block/life_totem_awake_mid" },
+		"glow=10": { "model": "lifetotem:block/life_totem_awake_mid" },
+		"glow=11": { "model": "lifetotem:block/life_totem_awake_mid" },
+		"glow=12": { "model": "lifetotem:block/life_totem_awake_high" },
+		"glow=13": { "model": "lifetotem:block/life_totem_awake_high" },
+		"glow=14": { "model": "lifetotem:block/life_totem_awake_high" },
+		"glow=15": { "model": "lifetotem:block/life_totem_awake_high" },
+		"glow=16": { "model": "lifetotem:block/life_totem_awake_max" }
 	}
 }

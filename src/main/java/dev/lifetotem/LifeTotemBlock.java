@@ -10,7 +10,11 @@ import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
 import net.minecraft.state.property.IntProperty;
@@ -80,13 +84,61 @@ public class LifeTotemBlock extends BlockWithEntity {
 		if (!player.isCreative()) {
 			stack.decrement(1);
 		}
+		int oldFuel = be.getFuel();
 		be.addFuel(1);
+		int newFuel = be.getFuel();
 		// feeding also makes dis totem ur home anchor for the soul pull
 		player.setAttached(LifeTotemBlockEntity.ANCHOR,
 				world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
-		world.setBlockState(pos, state.with(LIT, true).with(GLOW, LifeTotemBlockEntity.glowLevelForFuel(be.getFuel())));
-		player.sendMessage(Text.literal("nom.. fuel " + be.getFuel() + "/" + LifeTotemBlockEntity.MAX_FUEL), true);
+		world.setBlockState(pos, state.with(LIT, true).with(GLOW, LifeTotemBlockEntity.glowLevelForFuel(newFuel)));
+		// om nom nom sound + happy crumbs flyin out
+		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT.value(), SoundCategory.BLOCKS, 0.7f,
+				0.8f + newFuel * 0.015f);
+		ServerWorld serverWorld = (ServerWorld) world;
+		serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0,
+				pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.02);
+		player.sendMessage(Text.literal("nom.. fuel " + newFuel + "/" + LifeTotemBlockEntity.MAX_FUEL), true);
+		// hittin a new power level (8 / 12 / 16) = little burst + tell the player
+		if (newFuel > oldFuel && (newFuel == 8 || newFuel == 12 || newFuel == 16)) {
+			serverWorld.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0,
+					pos.getZ() + 0.5, 12, 0.4, 0.6, 0.4, 0.08);
+			serverWorld.spawnParticles(ParticleTypes.SOUL_FIRE_FLAME, pos.getX() + 0.5, pos.getY() + 1.0,
+					pos.getZ() + 0.5, 8, 0.4, 0.6, 0.4, 0.05);
+			world.playSound(null, pos, SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE, SoundCategory.BLOCKS, 1.0f,
+					newFuel == 16 ? 1.5f : 1.0f);
+			String tierMsg = newFuel == 8 ? "da totem feels tougher.. (Resistance unlocked)"
+					: newFuel == 12 ? "da totem is blazing.. (Fire Resistance + Night Vision unlocked)"
+							: "da totem is fully stuffed!! (max power)";
+			player.sendMessage(Text.literal(tierMsg), true);
+		}
 		return ActionResult.CONSUME;
+	}
+
+	// right click wit an empty hand (or anythin dat aint food) = it tells u how its doin
+	@Override
+	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
+		if (world.isClient()) {
+			return ActionResult.SUCCESS;
+		}
+		if (!(world.getBlockEntity(pos) instanceof LifeTotemBlockEntity be)) {
+			return ActionResult.PASS;
+		}
+		int fuel = be.getFuel();
+		String mood;
+		if (fuel == 0) {
+			mood = "snoozin.. feed me";
+		} else if (fuel < 8) {
+			mood = "wakin up";
+		} else if (fuel < 12) {
+			mood = "feelin tough";
+		} else if (fuel < LifeTotemBlockEntity.MAX_FUEL) {
+			mood = "blazin hot";
+		} else {
+			mood = "FULL POWER!!";
+		}
+		player.sendMessage(
+				Text.literal("fuel " + fuel + "/" + LifeTotemBlockEntity.MAX_FUEL + " - " + mood), true);
+		return ActionResult.SUCCESS;
 	}
 
 	// the menu: logs, planks, flowers, wheat, carrot, potato, beetroot
