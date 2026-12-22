@@ -12,6 +12,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -98,6 +99,13 @@ public class LifeTotemBlock extends BlockWithEntity {
 		serverWorld.spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0,
 				pos.getZ() + 0.5, 6, 0.3, 0.3, 0.3, 0.02);
 		player.sendMessage(Text.literal("nom.. fuel " + newFuel + "/" + LifeTotemBlockEntity.MAX_FUEL), true);
+		// advancements: first nom, n fully stuffed at 16
+		if (player instanceof ServerPlayerEntity serverPlayer) {
+			LifeTotem.grantAdvancement(serverPlayer, "main/first_nom", "fed");
+			if (newFuel >= LifeTotemBlockEntity.MAX_FUEL) {
+				LifeTotem.grantAdvancement(serverPlayer, "main/fully_stuffed", "maxed");
+			}
+		}
 		// hittin a new power level (8 / 12 / 16) = little burst + tell the player
 		if (newFuel > oldFuel && (newFuel == 8 || newFuel == 12 || newFuel == 16)) {
 			serverWorld.spawnParticles(ParticleTypes.END_ROD, pos.getX() + 0.5, pos.getY() + 1.0,

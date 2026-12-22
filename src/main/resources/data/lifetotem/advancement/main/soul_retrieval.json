@@ -1,0 +1,30 @@
+{
+	"parent": "lifetotem:main/first_nom",
+	"criteria": {
+		"pulled": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"description": {
+			"translate": "advancement.lifetotem.soul_retrieval.description"
+		},
+		"frame": "challenge",
+		"icon": {
+			"count": 1,
+			"id": "minecraft:totem_of_undying"
+		},
+		"title": {
+			"translate": "advancement.lifetotem.soul_retrieval.title"
+		}
+	},
+	"requirements": [
+		[
+			"pulled"
+		]
+	],
+	"rewards": {
+		"experience": 50
+	},
+	"sends_telemetry_event": false
+}

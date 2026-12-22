@@ -1,0 +1,29 @@
+{
+	"parent": "lifetotem:main/new_hearth",
+	"criteria": {
+		"fed": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"description": {
+			"translate": "advancement.lifetotem.first_nom.description"
+		},
+		"icon": {
+			"count": 1,
+			"id": "minecraft:oak_log"
+		},
+		"title": {
+			"translate": "advancement.lifetotem.first_nom.title"
+		}
+	},
+	"requirements": [
+		[
+			"fed"
+		]
+	],
+	"rewards": {
+		"experience": 10
+	},
+	"sends_telemetry_event": false
+}

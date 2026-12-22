@@ -1,0 +1,37 @@
+{
+	"parent": "lifetotem:main/root",
+	"criteria": {
+		"place_totem": {
+			"conditions": {
+				"location": [
+					{
+						"block": "lifetotem:life_totem",
+						"condition": "minecraft:block_state_property"
+					}
+				]
+			},
+			"trigger": "minecraft:placed_block"
+		}
+	},
+	"display": {
+		"description": {
+			"translate": "advancement.lifetotem.new_hearth.description"
+		},
+		"icon": {
+			"count": 1,
+			"id": "lifetotem:life_totem"
+		},
+		"title": {
+			"translate": "advancement.lifetotem.new_hearth.title"
+		}
+	},
+	"requirements": [
+		[
+			"place_totem"
+		]
+	],
+	"rewards": {
+		"experience": 5
+	},
+	"sends_telemetry_event": false
+}

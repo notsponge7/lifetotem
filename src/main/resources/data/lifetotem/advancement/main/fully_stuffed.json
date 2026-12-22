@@ -1,0 +1,30 @@
+{
+	"parent": "lifetotem:main/first_nom",
+	"criteria": {
+		"maxed": {
+			"trigger": "minecraft:impossible"
+		}
+	},
+	"display": {
+		"description": {
+			"translate": "advancement.lifetotem.fully_stuffed.description"
+		},
+		"frame": "goal",
+		"icon": {
+			"count": 1,
+			"id": "lifetotem:life_totem"
+		},
+		"title": {
+			"translate": "advancement.lifetotem.fully_stuffed.title"
+		}
+	},
+	"requirements": [
+		[
+			"maxed"
+		]
+	],
+	"rewards": {
+		"experience": 25
+	},
+	"sends_telemetry_event": false
+}

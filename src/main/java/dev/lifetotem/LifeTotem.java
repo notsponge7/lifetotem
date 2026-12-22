@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.effect.StatusEffect;
@@ -26,6 +27,8 @@ import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.entry.RegistryEntry;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
@@ -121,10 +124,26 @@ public class LifeTotem implements ModInitializer {
 		LOGGER.info("Life totem loaded successfully");
 	}
 
-	// the soul pull: die far away, wake up at ur totem (costs 5 fuel, works in
-	// every dimension unlike beds)
+	// hand out our own advancements from code (da ones vanilla triggers cant see)
+	public static void grantAdvancement(ServerPlayerEntity player, String path, String criterion) {
+		MinecraftServer server = player.getEntityWorld().getServer();
+		if (server == null) {
+			return;
+		}
+		AdvancementEntry entry = server.getAdvancementLoader().get(Identifier.of(MOD_ID, path));
+		if (entry != null) {
+			player.getAdvancementTracker().grantCriterion(entry, criterion);
+		}
+	}
+
+	// the soul pull: die far away, wake up at ur totem (costs fuel based on how far
+	// ur soul has to travel, works in every dimension unlike beds)
 	public static void registerSoulPull() {
 		ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+			// alive = respawned without dyin (like comin back thru a portal), not a death
+			if (alive) {
+				return;
+			}
 			String anchor = newPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
 			if (anchor == null || anchor.isBlank()) {
 				return;
@@ -144,7 +163,12 @@ public class LifeTotem implements ModInitializer {
 			}
 			BlockPos anchorPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
 					Integer.parseInt(parts[3]));
+			// load da chunk first, else getBlockEntity says null when ur far away
+			targetWorld.getChunk(anchorPos.getX() >> 4, anchorPos.getZ() >> 4);
 			if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
+				// da totem is gone, so stop pullin ur soul at a hole in da ground
+				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
+				newPlayer.sendMessage(Text.literal("ur life totem is gone.. soul anchor cleared"), false);
 				return;
 			}
 			// da price depends on how far ur soul travels: 3 fuel base, +2 for another
@@ -176,6 +200,7 @@ public class LifeTotem implements ModInitializer {
 					newPlayer.getZ(), 16, 0.35, 0.5, 0.35, 0.05);
 			targetWorld.playSound(null, anchorPos, SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1.0f, 1.0f);
 			newPlayer.sendMessage(Text.literal("da totem pulled ur soul home.. (-" + cost + " fuel)"), false);
+			grantAdvancement(newPlayer, "main/soul_retrieval", "pulled");
 		});
 	}
 

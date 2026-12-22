@@ -1,0 +1,47 @@
+{
+	"criteria": {
+		"has_totem": {
+			"conditions": {
+				"items": [
+					{
+						"items": "lifetotem:life_totem"
+					}
+				]
+			},
+			"trigger": "minecraft:inventory_changed"
+		},
+		"placed_totem": {
+			"conditions": {
+				"location": [
+					{
+						"block": "lifetotem:life_totem",
+						"condition": "minecraft:block_state_property"
+					}
+				]
+			},
+			"trigger": "minecraft:placed_block"
+		}
+	},
+	"display": {
+		"announce_to_chat": false,
+		"background": "minecraft:gui/advancements/backgrounds/stone",
+		"description": {
+			"translate": "advancement.lifetotem.root.description"
+		},
+		"icon": {
+			"count": 1,
+			"id": "lifetotem:life_totem"
+		},
+		"show_toast": false,
+		"title": {
+			"translate": "advancement.lifetotem.root.title"
+		}
+	},
+	"requirements": [
+		[
+			"has_totem",
+			"placed_totem"
+		]
+	],
+	"sends_telemetry_event": false
+}
