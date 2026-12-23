@@ -45,8 +45,9 @@ there is a small advancement tree to follow.
 - Fabric Loader + Fabric API
 
 ## Notes
-V2 in development. Works in singleplayer and on dedicated servers. No published
-release yet; build from source or attach the jar to a GitHub release.
+V2 is out: grab `lifetotem-2.0.0.jar` from the GitHub release:
+https://github.com/notsponge7/lifetotem/releases/tag/v2
+Works in singleplayer and on dedicated servers.
 Source: https://github.com/notsponge7/lifetotem
 
 ## Upload settings
@@ -54,7 +55,7 @@ Source: https://github.com/notsponge7/lifetotem
 - Game version: 1.21.11
 - Environment: Client + Server
 - License: CC0-1.0
-- File: lifetotem-2.0.0.jar (attach to the GitHub release)
+- File: lifetotem-2.0.0.jar (already attached to the GitHub v2 release)
 ## Gallery
 Real in-game screenshots (Minecraft 1.21.11, Fabric): hero, tiers, item, shrine,
 shrine_lit, advancement, death and soul-pull. See docs/shotlist.md - the files

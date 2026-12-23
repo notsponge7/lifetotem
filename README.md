@@ -1,16 +1,28 @@
 # LifeTotem
 
 ![Build](https://github.com/notsponge7/lifetotem/actions/workflows/build.yml/badge.svg)
+[![Release](https://img.shields.io/github/v/release/notsponge7/lifetotem?label=release)](https://github.com/notsponge7/lifetotem/releases/latest)
+![License](https://img.shields.io/github/license/notsponge7/lifetotem)
 
 A small Minecraft **Fabric** mod for **Minecraft 1.21.11** about a hearth totem
 that feeds on wood, guards your base, and pulls your soul home when you die.
+
+<p align="center"><img src="docs/hero.png" width="640" alt="Fully fed Life Totem with soul flames and the full aura HUD"></p>
+
+<p align="center">
+  <a href="https://github.com/notsponge7/lifetotem/releases/latest"><b>Download v2</b></a>
+  &nbsp;·&nbsp; <a href="#install-players">Install</a>
+  &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
+  &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
+  &nbsp;·&nbsp; <a href="https://github.com/notsponge7/lifetotem/issues">Issues</a>
+</p>
 
 **Platform:** Minecraft: Java Edition 1.21.11 / Fabric Loader 0.20.1 /
 Fabric API 0.141.7+1.21.11 / Java 21+ / Client + dedicated server
 (`environment: *`)
 
-> **Status:** V2 in development. No GitHub release is published yet;
-> build it from source below.
+> **Status:** v2 is out - grab `lifetotem-2.0.0.jar` from the
+> [latest release](https://github.com/notsponge7/lifetotem/releases/latest).
 
 ## What it does
 
@@ -85,8 +97,6 @@ You can also find one already placed in a village shrine.
 All of these are **real in-game screenshots** from the mod running on Minecraft
 1.21.11 (Fabric, dev client):
 
-<p align="center"><img src="docs/hero.png" width="640" alt="Fully fed Life Totem with soul flames and the full aura HUD"></p>
-
 <p align="center">
   <img src="docs/tiers.png" width="400" alt="The 4 visual tiers: 1, 8, 12 and 16 fuel">
   <img src="docs/item.png" width="400" alt="Holding the Life Totem in first person">
@@ -115,21 +125,21 @@ see [docs/shotlist.md](docs/shotlist.md) for what each one shows.
 
 ## Install (players)
 
-**No GitHub release is published yet.** Once one is, installation will be:
-
 1. Install **Fabric Loader** for Minecraft 1.21.11 -
    <https://fabricmc.net/use/installer>
-2. Download **Fabric API** `0.141.7+1.21.11` and put the jar in your `mods` folder.
-3. Put `lifetotem-2.0.0.jar` (from the **Releases** page) in the same `mods` folder.
+2. Download **Fabric API** `0.141.7+1.21.11` (<https://modrinth.com/mod/fabric-api>)
+   and put the jar in your `mods` folder.
+3. Download [`lifetotem-2.0.0.jar`](https://github.com/notsponge7/lifetotem/releases/latest)
+   and put it in the same `mods` folder.
 4. Launch Minecraft with the `fabric-loader-1.21.11` profile.
+
+Works in singleplayer and on dedicated servers.
 
 The `mods` folder lives at:
 
 - Windows: `%appdata%\.minecraft\mods`
 - macOS: `~/Library/Application Support/minecraft/mods`
 - Linux: `~/.minecraft/mods`
-
-Until then, build it yourself - see below.
 
 ## Build from source
 
@@ -193,6 +203,7 @@ docs/                                    screenshots, Modrinth draft, shot list
 
 | Component     | Version         |
 | ------------- | --------------- |
+| LifeTotem     | 2.0.0           |
 | Minecraft     | 1.21.11         |
 | Fabric Loader | 0.20.1          |
 | Fabric API    | 0.141.7+1.21.11 |
@@ -204,7 +215,7 @@ docs/                                    screenshots, Modrinth draft, shot list
 - No config file yet - aura radius, burn time and soul pull cost are constants.
 - The shrine overrides vanilla village house pools (full copies + our element),
   which can conflict with other mods that override the same files.
-- No published release yet.
+- Not on Modrinth/CurseForge yet - the release jar lives on GitHub for now.
 
 ## References
 

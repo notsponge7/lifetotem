@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased] - V2 remake
+## 2.0.0 - V2 remake (2026-12-23)
 
 ### Added
 
