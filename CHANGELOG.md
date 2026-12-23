@@ -18,6 +18,12 @@
 - **Soul pull** on death: returns you to your anchored totem, even across
   dimensions, for a distance-based fuel cost. Post-pull Absorption II +
   Regeneration II.
+- **Totem ownership**: the first feeder binds it, only its owner gets soul
+  pulled, sneak + empty hand unbinds.
+- **Soul bank**: the XP you had when a pull saves you is kept in the totem and
+  handed back when you right-click it.
+- **Aura ring preview**: holding the Life Totem item draws the aura (12) and
+  guardian (5) range around you.
 - **Village shrine** worldgen in all 5 village types, with a chest of Old
   Cravings, soul torches, soul sand, bread and emeralds.
 - **Advancement tree**: Life Totem -> A New Hearth -> First Nom ->

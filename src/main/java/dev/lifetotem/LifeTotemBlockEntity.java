@@ -9,6 +9,7 @@ import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.MobEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -26,6 +27,12 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	public static final int MAX_FUEL = 16;
 	// burns 1 fuel every 6000 ticks = 5 minutes. stolen food dont last forever
 	public static final int BURN_TICKS = 6000;
+	// how far the aura + badge reach (also drawn as a ring when u hold da item)
+	public static final double AURA_RADIUS = 12.0;
+	// hostiles only get zapped close up
+	public static final double GUARD_RADIUS = 5.0;
+	// soul bank cap so a weird death cant save infinity xp
+	public static final int MAX_SOUL_XP = 100000;
 
 	// the totem remembers where ur home is, saved on ur player like a sticky note
 	// dat survives relogs
@@ -39,6 +46,12 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	private int fuel;
 	// ticks since the last fuel burned
 	private int age;
+	// xp saved from a soul pull, kept safe until u take it back
+	private int soulXp;
+	// who this totem belongs to (bound on the first feed). empty = unbound.
+	// stored as strings so old NBT stays simple
+	private String owner = "";
+	private String ownerName = "";
 
 	public LifeTotemBlockEntity(BlockPos pos, BlockState state) {
 		super(LifeTotem.LIFE_TOTEM_BLOCK_ENTITY_TYPE, pos, state);
@@ -52,6 +65,50 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	public void addFuel(int amount) {
 		fuel = Math.min(MAX_FUEL, Math.max(0, fuel + amount));
 		markDirty();
+	}
+
+	public int getSoulXp() {
+		return soulXp;
+	}
+
+	// stash xp in da bank (capped so it cant overflow)
+	public void addSoulXp(int amount) {
+		soulXp = Math.min(MAX_SOUL_XP, Math.max(0, soulXp + amount));
+		markDirty();
+	}
+
+	// hand da whole bank back n empty it
+	public int takeSoulXp() {
+		int xp = soulXp;
+		soulXp = 0;
+		markDirty();
+		return xp;
+	}
+
+	public String getOwner() {
+		return owner;
+	}
+
+	public String getOwnerName() {
+		return ownerName;
+	}
+
+	// first feeder owns it
+	public void setOwner(PlayerEntity player) {
+		owner = player.getUuidAsString();
+		ownerName = player.getName().getString();
+		markDirty();
+	}
+
+	public void clearOwner() {
+		owner = "";
+		ownerName = "";
+		markDirty();
+	}
+
+	// unbound totems count as yours (anyone can claim dem by feeding)
+	public boolean isOwner(PlayerEntity player) {
+		return owner.isEmpty() || owner.equals(player.getUuidAsString());
 	}
 
 	// how bright it burns: literally 1 glow per log fed, so every nom makes da
@@ -135,7 +192,7 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	// sleepin totem pulse: nearby players get da OFF badge (asleep logo) n lose da
 	// on badge
 	private static void pulseOff(World world, BlockPos pos) {
-		Box auraBox = new Box(pos).expand(12);
+		Box auraBox = new Box(pos).expand(AURA_RADIUS);
 		for (ServerPlayerEntity player : world.getEntitiesByClass(ServerPlayerEntity.class, auraBox, player -> true)) {
 			player.removeStatusEffect(LifeTotem.LIFE_SOURCE);
 			player.addStatusEffect(new StatusEffectInstance(LifeTotem.LIFE_SOURCE_OFF, 60, 0));
@@ -156,7 +213,7 @@ public class LifeTotemBlockEntity extends BlockEntity {
 		}
 		// anyone within 12 blocks gets regen + speed, refreshed every pulse so it never
 		// runs out near the totem
-		Box auraBox = new Box(pos).expand(12);
+		Box auraBox = new Box(pos).expand(AURA_RADIUS);
 		for (ServerPlayerEntity player : world.getEntitiesByClass(ServerPlayerEntity.class, auraBox, player -> true)) {
 			player.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 60, 0));
 			player.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 60, 0));
@@ -183,7 +240,7 @@ public class LifeTotemBlockEntity extends BlockEntity {
 
 		// hostiles within 5 blocks catch fire (burning effects, renewed every pulse so
 		// dey stay crispy), n a stuffed totem slows dem down too
-		Box guardBox = new Box(pos).expand(5);
+		Box guardBox = new Box(pos).expand(GUARD_RADIUS);
 		for (MobEntity mob : world.getEntitiesByClass(MobEntity.class, guardBox, mob -> mob instanceof HostileEntity)) {
 			mob.setOnFireFor(3.0f);
 			if (glow >= 12) {
@@ -213,6 +270,9 @@ public class LifeTotemBlockEntity extends BlockEntity {
 		super.writeData(view);
 		view.putInt("fuel", fuel);
 		view.putInt("age", age);
+		view.putInt("soul_xp", soulXp);
+		view.putString("owner", owner);
+		view.putString("owner_name", ownerName);
 	}
 
 	@Override
@@ -220,5 +280,8 @@ public class LifeTotemBlockEntity extends BlockEntity {
 		super.readData(view);
 		fuel = view.getInt("fuel", 0);
 		age = view.getInt("age", 0);
+		soulXp = view.getInt("soul_xp", 0);
+		owner = view.getString("owner", "");
+		ownerName = view.getString("owner_name", "");
 	}
 }

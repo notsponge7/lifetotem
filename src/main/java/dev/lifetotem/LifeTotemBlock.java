@@ -88,9 +88,18 @@ public class LifeTotemBlock extends BlockWithEntity {
 		int oldFuel = be.getFuel();
 		be.addFuel(1);
 		int newFuel = be.getFuel();
-		// feeding also makes dis totem ur home anchor for the soul pull
-		player.setAttached(LifeTotemBlockEntity.ANCHOR,
-				world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
+		// first feeder owns da totem, n only da owner gets anchored to it
+		if (be.getOwner().isEmpty()) {
+			be.setOwner(player);
+		}
+		if (be.isOwner(player)) {
+			// feeding also makes dis totem ur home anchor for the soul pull
+			player.setAttached(LifeTotemBlockEntity.ANCHOR,
+					world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
+		} else {
+			player.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()
+					+ ".. ur soul aint anchored here"), true);
+		}
 		world.setBlockState(pos, state.with(LIT, true).with(GLOW, LifeTotemBlockEntity.glowLevelForFuel(newFuel)));
 		// om nom nom sound + happy crumbs flyin out
 		world.playSound(null, pos, SoundEvents.ENTITY_GENERIC_EAT.value(), SoundCategory.BLOCKS, 0.7f,
@@ -122,7 +131,8 @@ public class LifeTotemBlock extends BlockWithEntity {
 		return ActionResult.CONSUME;
 	}
 
-	// right click wit an empty hand (or anythin dat aint food) = it tells u how its doin
+	// right click wit an empty hand (or anythin dat aint food) = it tells u how its
+	// doin, hands back banked xp, or unbinds it if u sneak
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
 		if (world.isClient()) {
@@ -130,6 +140,33 @@ public class LifeTotemBlock extends BlockWithEntity {
 		}
 		if (!(world.getBlockEntity(pos) instanceof LifeTotemBlockEntity be)) {
 			return ActionResult.PASS;
+		}
+		// soul bank first: xp saved from ur last pull comes back on a click
+		if (be.getSoulXp() > 0) {
+			if (!be.isOwner(player)) {
+				player.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()
+						+ ".. its soul bank aint urs"), true);
+				return ActionResult.SUCCESS;
+			}
+			int xp = be.takeSoulXp();
+			player.addExperience(xp);
+			world.playSound(null, pos, SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.BLOCKS, 0.8f, 1.2f);
+			((ServerWorld) world).spawnParticles(ParticleTypes.HAPPY_VILLAGER, pos.getX() + 0.5, pos.getY() + 1.0,
+					pos.getZ() + 0.5, 8, 0.3, 0.3, 0.3, 0.02);
+			player.sendMessage(Text.literal("soul bank: got back " + xp + " xp"), true);
+			return ActionResult.SUCCESS;
+		}
+		// sneak + empty hand = unbind so someone else can claim it
+		if (player.isSneaking()) {
+			if (be.getOwner().isEmpty()) {
+				player.sendMessage(Text.literal("this totem aint bound to anyone yet"), true);
+			} else if (be.isOwner(player)) {
+				be.clearOwner();
+				player.sendMessage(Text.literal("totem unbound.. feed it to bind it again"), true);
+			} else {
+				player.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()), true);
+			}
+			return ActionResult.SUCCESS;
 		}
 		int fuel = be.getFuel();
 		String mood;
@@ -144,8 +181,9 @@ public class LifeTotemBlock extends BlockWithEntity {
 		} else {
 			mood = "FULL POWER!!";
 		}
+		String bind = be.getOwner().isEmpty() ? "unbound" : "bound to " + be.getOwnerName();
 		player.sendMessage(
-				Text.literal("fuel " + fuel + "/" + LifeTotemBlockEntity.MAX_FUEL + " - " + mood), true);
+				Text.literal("fuel " + fuel + "/" + LifeTotemBlockEntity.MAX_FUEL + " - " + mood + " - " + bind), true);
 		return ActionResult.SUCCESS;
 	}
 

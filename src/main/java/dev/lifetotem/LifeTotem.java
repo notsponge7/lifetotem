@@ -35,6 +35,7 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.rule.GameRules;
 import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -178,6 +179,14 @@ public class LifeTotem implements ModInitializer {
 				newPlayer.sendMessage(Text.literal("ur life totem is gone.. soul anchor cleared"), false);
 				return;
 			}
+			// ownership: a bound totem only pulls its own player (da first feeder)
+			if (!be.isOwner(oldPlayer)) {
+				oldPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
+				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
+				newPlayer.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()
+						+ ".. soul anchor cleared"), false);
+				return;
+			}
 			// da price depends on how far ur soul travels: 3 fuel base, +2 for another
 			// dimension, +1 per 1000 blocks (max +3)
 			ServerWorld fromWorld = (ServerWorld) newPlayer.getEntityWorld();
@@ -194,6 +203,21 @@ public class LifeTotem implements ModInitializer {
 			}
 			// da price: fuel gone, soul comes home
 			be.addFuel(-cost);
+			// soul bank: stash ur xp so dyin dont scatter it. skipped when da world
+			// already keeps inventory (den u never lost it n bankin would double it)
+			int bankedXp = 0;
+			if (!targetWorld.getGameRules().getValue(GameRules.KEEP_INVENTORY)) {
+				bankedXp = Math.max(0, oldPlayer.totalExperience);
+				if (bankedXp > 0) {
+					be.addSoulXp(bankedXp);
+					oldPlayer.totalExperience = 0;
+					oldPlayer.experienceLevel = 0;
+					oldPlayer.experienceProgress = 0f;
+					newPlayer.totalExperience = 0;
+					newPlayer.experienceLevel = 0;
+					newPlayer.experienceProgress = 0f;
+				}
+			}
 			// keep da anchor on da new player no matter which respawn listener ran first
 			newPlayer.setAttached(LifeTotemBlockEntity.ANCHOR, anchor);
 			newPlayer.teleport(targetWorld, anchorPos.getX() + 0.5, anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5,
@@ -209,6 +233,10 @@ public class LifeTotem implements ModInitializer {
 					newPlayer.getZ(), 16, 0.35, 0.5, 0.35, 0.05);
 			targetWorld.playSound(null, anchorPos, SoundEvents.ITEM_TOTEM_USE, SoundCategory.PLAYERS, 1.0f, 1.0f);
 			newPlayer.sendMessage(Text.literal("da totem pulled ur soul home.. (-" + cost + " fuel)"), false);
+			if (bankedXp > 0) {
+				newPlayer.sendMessage(Text.literal("soul bank: kept " + bankedXp
+						+ " xp safe - empty hand on da totem to take it back"), false);
+			}
 			grantAdvancement(newPlayer, "main/soul_retrieval", "pulled");
 		});
 	}

@@ -23,6 +23,7 @@ public class LifeTotemBlockItem extends BlockItem {
 		super.appendTooltip(stack, context, displayComponent, textConsumer, type);
 		textConsumer.accept(Text.literal("a lil hearth dat watches ur soul").formatted(Formatting.GRAY));
 		textConsumer.accept(Text.literal("place it, den right click it wit logs or crops").formatted(Formatting.DARK_GRAY));
-		textConsumer.accept(Text.literal("5+ fuel = it pulls u home when u die").formatted(Formatting.DARK_GRAY));
+		textConsumer.accept(Text.literal("empty hand = check it, sneak + empty hand = unbind").formatted(Formatting.DARK_GRAY));
+		textConsumer.accept(Text.literal("it banks ur xp on death - hold it to see the aura ring").formatted(Formatting.DARK_GRAY));
 	}
 }

@@ -31,6 +31,8 @@ Fabric API 0.141.7+1.21.11 / Java 21+ / Client + dedicated server
 
 - The **Life Source** status effect is your "totem is working" badge - the
   awake totem icon when it's lit, a sleeping icon when it's off.
+- Holding the Life Totem item draws the aura range (12 blocks) and the guardian
+  range (5 blocks) as particle rings around you.
 - The totem also has **4 visual tiers** (1 / 8 / 12 / 16 fuel) with more glowing
   detail and hotter soul light as it fills up.
 - Right-click with an empty hand to read its fuel and mood.
@@ -45,6 +47,10 @@ to the totem instead of your bed or world spawn - even across dimensions.
 - If it's too hungry, it can't pull you, and it tells you how much it needs.
 - After a pull you get Absorption II + Regeneration II so you don't instantly
   die again.
+- The first player to feed a totem **binds** it: only its owner gets pulled.
+  Sneak + empty hand to unbind it again.
+- **Soul bank:** on a pull your XP is kept safe in the totem instead of
+  scattering on the ground. Right-click it with an empty hand to take it back.
 
 ### The village shrine
 
