@@ -11,8 +11,10 @@ that feeds on wood, guards your base, and pulls your soul home when you die.
 
 <p align="center">
   <a href="https://github.com/notsponge7/lifetotem/releases/latest"><b>Download v2</b></a>
+  &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
   &nbsp;·&nbsp; <a href="#install-players">Install</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
+  &nbsp;·&nbsp; <a href="#faq">FAQ</a>
   &nbsp;·&nbsp; <a href="CHANGELOG.md">Changelog</a>
   &nbsp;·&nbsp; <a href="https://github.com/notsponge7/lifetotem/issues">Issues</a>
 </p>
@@ -23,6 +25,19 @@ Fabric API 0.141.7+1.21.11 / Java 21+ / Client + dedicated server
 
 > **Status:** v2 is out - grab `lifetotem-2.0.0.jar` from the
 > [latest release](https://github.com/notsponge7/lifetotem/releases/latest).
+
+## Quick start
+
+1. **Craft** a Life Totem (4 cobblestone around 1 soul lantern) or find one in
+   a village shrine.
+2. **Place it** where you want to come back to. It starts asleep and dark.
+3. **Feed it** by right-clicking with logs, planks, flowers, wheat, carrot,
+   potato or beetroot. Each item adds 1 fuel (max 16) and wakes it up. The
+   first player to feed a totem owns it.
+4. **Right-click with an empty hand** to read its fuel and mood. If you've fed
+   several totems, clicking one makes it your **home** target.
+5. **Die.** The totem pulls you back instead of your bed or world spawn - even
+   from another dimension - and keeps your XP safe in its soul bank.
 
 ## What it does
 
@@ -88,7 +103,8 @@ Fully Stuffed** and **Soul Retrieval**.
  .  C  .
 ```
 
-4 **cobblestone** around 1 **soul lantern** -> 1 Life Totem.
+`C` = cobblestone, `S` = soul lantern. 4 cobblestone around 1 soul lantern
+makes 1 Life Totem.
 
 You can also find one already placed in a village shrine.
 
@@ -98,25 +114,36 @@ All of these are **real in-game screenshots** from the mod running on Minecraft
 1.21.11 (Fabric, dev client):
 
 <p align="center">
-  <img src="docs/tiers.png" width="400" alt="The 4 visual tiers: 1, 8, 12 and 16 fuel">
-  <img src="docs/item.png" width="400" alt="Holding the Life Totem in first person">
+  <img src="docs/tiers.png" width="400" alt="The 4 visual tiers: 1, 8, 12 and 16 fuel"><br>
+  <sub><b>4 visual tiers</b> - 1 / 8 / 12 / 16 fuel, getting brighter as it fills</sub>
+</p>
+
+<p align="center">
+  <img src="docs/item.png" width="400" alt="Holding the Life Totem in first person"><br>
+  <sub><b>In hand</b> - holding the Life Totem with its 3D item model</sub>
 </p>
 
 <p align="center">
   <img src="docs/shrine.png" width="400" alt="Asleep Life Totem in a village shrine">
-  <img src="docs/shrine_lit.png" width="400" alt="The shrine totem fed and glowing">
+  <img src="docs/shrine_lit.png" width="400" alt="The shrine totem fed and glowing"><br>
+  <sub><b>Village shrine</b> - asleep (left) and fed to 16 fuel (right)</sub>
 </p>
 
 <p align="center">
   <img src="docs/advancement.png" width="400" alt="First Nom advancement toast">
-  <img src="docs/death.png" width="400" alt="Blue death screen">
+  <img src="docs/death.png" width="400" alt="Blue death screen"><br>
+  <sub><b>Advancements and the blue death screen</b></sub>
 </p>
 
 <p align="center">
-  <img src="docs/soul-pull.png" width="400" alt="Soul pull respawn at the totem">
+  <img src="docs/soul-pull.png" width="400" alt="Soul pull respawn at the totem"><br>
+  <sub><b>Soul pull</b> - respawning at the totem after dying, with XP kept safe</sub>
 </p>
 
-<p align="center"><img src="docs/item_render.png" width="200" alt="Life Totem 3D item model (offline render of the real model, not an in-game screenshot)"></p>
+<p align="center">
+  <img src="docs/item_render.png" width="200" alt="Life Totem 3D item model (offline render of the real model, not an in-game screenshot)"><br>
+  <sub><b>The item model</b> - offline render, not an in-game screenshot</sub>
+</p>
 
 The last image is an offline render straight from the item model JSON
 (`docs/item_render.png`) - not an in-game screenshot. The rest are real
@@ -140,6 +167,40 @@ The `mods` folder lives at:
 - Windows: `%appdata%\.minecraft\mods`
 - macOS: `~/Library/Application Support/minecraft/mods`
 - Linux: `~/.minecraft/mods`
+
+## FAQ
+
+**Do I need Fabric API?**
+Yes. Fabric Loader 0.20.1+, Fabric API 0.141.7+1.21.11 and Java 21+ on
+Minecraft 1.21.11.
+
+**Does it work on a multiplayer server?**
+Yes - it's a client + server mod, so install it on the server and on the
+clients. Totems bind to the player who fed them, so other players can't hijack
+your anchor.
+
+**How do I change my home totem?**
+Feed it, then right-click it with an empty hand. You get a `home totem set`
+message. If the home totem is out of fuel or gone, the nearest totem of yours
+with enough fuel pulls you instead.
+
+**What does a pull cost?**
+3 fuel, +2 if the totem is in another dimension, +1 per 1000 blocks between
+where you died and the totem (max +3). If no totem can pay, chat tells you how
+much fuel it needed.
+
+**Where did my XP go when I died?**
+Into the totem's **soul bank** (up to 100,000 XP points). Right-click the
+totem with an empty hand to take it back. If the bank is full, the rest stays
+on you, and breaking the totem spills the bank as XP orbs.
+
+**How do I unbind a totem?**
+Sneak + empty hand on it (owner only). It clears the owner and removes it from
+your soul list so it can be fed again.
+
+**Is there a config file?**
+Not yet - aura radius, burn time, soul pull cost and the other numbers are
+constants. See [Known limitations](#known-limitations).
 
 ## Build from source
 
@@ -210,12 +271,21 @@ docs/                                    screenshots, Modrinth/CurseForge drafts
 | Loom          | 1.19.7          |
 | Java          | 21+ (25 for Gradle) |
 
+## Roadmap
+
+- [ ] Config file for aura radius, burn time, soul pull cost and soul bank cap
+- [ ] Choose which totem pulls you from the death screen
+- [ ] Modrinth page (CurseForge listing is in moderation)
+- [x] Multiple totems with a home target and nearest-fuelled fallback
+- [x] Totem ownership and the soul bank
+
 ## Known limitations
 
 - No config file yet - aura radius, burn time and soul pull cost are constants.
 - The shrine overrides vanilla village house pools (full copies + our element),
   which can conflict with other mods that override the same files.
-- Not on Modrinth/CurseForge yet - the release jar lives on GitHub for now.
+- CurseForge listing is in moderation; not on Modrinth yet - the release jar
+  lives on GitHub for now.
 
 ## References
 
