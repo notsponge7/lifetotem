@@ -3,11 +3,11 @@
 All screenshots in `docs/` are real in-game shots from the mod on Minecraft
 1.21.11 (Fabric dev client, 1280x720, staged with server commands). `hero.png`,
 `tiers.png`, `item.png`, `shrine.png`, `shrine_lit.png`, `advancement.png`,
-`death.png` and `soul-pull.png` were captured that way and copied straight from
-`run/screenshots/`.
+`death.png`, `soul-pull.png` and `crafting_ingame.png` were captured that way
+and copied straight from `run/screenshots/`.
 
-`crafting.png` is a recipe graphic made from the real cobblestone / soul lantern
-textures and the item render - not an in-game screenshot.
+`crafting_ingame.png` shows the crafting table GUI with the recipe filled in
+(4 cobblestone around 1 soul lantern -> Life Totem in the result slot).
 
 `item_render.png` is **not** a game screenshot - it is an offline render of the
 real item model JSON.

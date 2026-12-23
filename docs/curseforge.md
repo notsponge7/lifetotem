@@ -83,6 +83,7 @@ Upload the real in-game screenshots from `docs/` (1280x720 each):
 | File | What it shows |
 | ---- | ------------- |
 | `docs/hero.png` | Fully fed totem, soul flames and full aura HUD |
+| `docs/crafting_ingame.png` | Crafting table with the Life Totem recipe filled in |
 | `docs/tiers.png` | The 4 visual tiers: 1, 8, 12, 16 fuel |
 | `docs/item.png` | Holding the Life Totem in first person |
 | `docs/shrine.png` | Asleep totem in a village shrine |

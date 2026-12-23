@@ -57,8 +57,9 @@ Source: https://github.com/notsponge7/lifetotem
 - License: CC0-1.0
 - File: lifetotem-2.0.0.jar (already attached to the GitHub v2 release)
 ## Gallery
-Real in-game screenshots (Minecraft 1.21.11, Fabric): hero, tiers, item, shrine,
-shrine_lit, advancement, death and soul-pull. See docs/shotlist.md - the files
-are in the repo under docs/ (hero.png, tiers.png, item.png, shrine.png,
-shrine_lit.png, advancement.png, death.png, soul-pull.png). item_render.png is
-an offline render of the item model, not an in-game shot.
+Real in-game screenshots (Minecraft 1.21.11, Fabric): hero, crafting_ingame,
+tiers, item, shrine, shrine_lit, advancement, death and soul-pull. See
+docs/shotlist.md - the files are in the repo under docs/ (hero.png,
+crafting_ingame.png, tiers.png, item.png, shrine.png, shrine_lit.png,
+advancement.png, death.png, soul-pull.png). item_render.png is an offline
+render of the item model, not an in-game shot.
