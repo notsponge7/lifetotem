@@ -2,6 +2,7 @@
 
 ![Build](https://github.com/notsponge7/lifetotem/actions/workflows/build.yml/badge.svg)
 [![Release](https://img.shields.io/github/v/release/notsponge7/lifetotem?label=release)](https://github.com/notsponge7/lifetotem/releases/latest)
+[![CurseForge](https://img.shields.io/badge/CurseForge-LifeTotem-F16436)](https://www.curseforge.com/minecraft/mc-mods/lifetotem)
 ![License](https://img.shields.io/github/license/notsponge7/lifetotem)
 
 A small Minecraft **Fabric** mod for **Minecraft 1.21.11** about a hearth totem
@@ -11,6 +12,7 @@ that feeds on wood, guards your base, and pulls your soul home when you die.
 
 <p align="center">
   <a href="https://github.com/notsponge7/lifetotem/releases/latest"><b>Download v2</b></a>
+  &nbsp;·&nbsp; <a href="https://www.curseforge.com/minecraft/mc-mods/lifetotem">CurseForge</a>
   &nbsp;·&nbsp; <a href="#quick-start">Quick start</a>
   &nbsp;·&nbsp; <a href="#install-players">Install</a>
   &nbsp;·&nbsp; <a href="#screenshots">Screenshots</a>
@@ -23,7 +25,9 @@ that feeds on wood, guards your base, and pulls your soul home when you die.
 Fabric API 0.141.7+1.21.11 / Java 21+ / Client + dedicated server
 (`environment: *`)
 
-> **Status:** v2 is out - grab `lifetotem-2.0.0.jar` from the
+> **Status:** v2 is out - grab it on
+> [CurseForge](https://www.curseforge.com/minecraft/mc-mods/lifetotem) or
+> `lifetotem-2.0.0.jar` from the
 > [latest release](https://github.com/notsponge7/lifetotem/releases/latest).
 
 ## Quick start
@@ -154,6 +158,12 @@ see [docs/shotlist.md](docs/shotlist.md) for what each one shows.
 
 ## Install (players)
 
+**CurseForge:** <https://www.curseforge.com/minecraft/mc-mods/lifetotem> -
+install it straight from the CurseForge app (make sure you have Fabric Loader
+for 1.21.11 selected). Fabric API is a required dependency and installs with it.
+
+**Manual install:**
+
 1. Install **Fabric Loader** for Minecraft 1.21.11 -
    <https://fabricmc.net/use/installer>
 2. Download **Fabric API** `0.141.7+1.21.11` (<https://modrinth.com/mod/fabric-api>)
@@ -277,7 +287,8 @@ docs/                                    screenshots, Modrinth/CurseForge drafts
 
 - [ ] Config file for aura radius, burn time, soul pull cost and soul bank cap
 - [ ] Choose which totem pulls you from the death screen
-- [ ] Modrinth page (CurseForge listing is in moderation)
+- [ ] Modrinth page
+- [x] CurseForge page: <https://www.curseforge.com/minecraft/mc-mods/lifetotem>
 - [x] Multiple totems with a home target and nearest-fuelled fallback
 - [x] Totem ownership and the soul bank
 
@@ -286,8 +297,9 @@ docs/                                    screenshots, Modrinth/CurseForge drafts
 - No config file yet - aura radius, burn time and soul pull cost are constants.
 - The shrine overrides vanilla village house pools (full copies + our element),
   which can conflict with other mods that override the same files.
-- CurseForge listing is in moderation; not on Modrinth yet - the release jar
-  lives on GitHub for now.
+- Not on Modrinth yet - CurseForge
+  (<https://www.curseforge.com/minecraft/mc-mods/lifetotem>) and the GitHub
+  release are where to get it for now.
 
 ## References
 

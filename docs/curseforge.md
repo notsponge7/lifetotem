@@ -1,5 +1,7 @@
 # CurseForge listing (copy/paste when uploading)
 
+Live page: <https://www.curseforge.com/minecraft/mc-mods/lifetotem>
+
 Sign in at <https://authors.curseforge.com/> -> **Create a Project** ->
 **Minecraft** -> **Mods**, then copy the fields below.
 
