@@ -20,6 +20,9 @@
   Regeneration II.
 - **Totem ownership**: the first feeder binds it, only its owner gets soul
   pulled, sneak + empty hand unbinds.
+- **Multiple totems**: every totem you feed is saved, clicking one makes it
+  your home pull target, and a hungry home falls back to the nearest totem
+  with fuel (dead ones get pruned from the list).
 - **Soul bank**: the XP you had when a pull saves you is kept in the totem and
   handed back when you right-click it.
 - **Aura ring preview**: holding the Life Totem item draws the aura (12) and

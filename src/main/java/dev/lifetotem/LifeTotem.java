@@ -3,6 +3,9 @@
 
 package dev.lifetotem;
 
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.api.ModInitializer;
@@ -149,61 +152,19 @@ public class LifeTotem implements ModInitializer {
 			if (alive) {
 				return;
 			}
-			// da anchor might still only be on da old player (fabric copies it over on respawn,
-			// n listener order aint guaranteed), so check both
-			String anchor = oldPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
-			if (anchor == null || anchor.isBlank()) {
-				anchor = newPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
+			// da list might still only be on da old player (fabric copies it over on
+			// respawn, n listener order aint guaranteed), so check both
+			List<String> souls = oldPlayer.getAttached(LifeTotemBlockEntity.SOULS);
+			if (souls == null || souls.isEmpty()) {
+				souls = newPlayer.getAttached(LifeTotemBlockEntity.SOULS);
 			}
-			if (anchor == null || anchor.isBlank()) {
+			if (souls == null || souls.isEmpty()) {
 				return;
 			}
-			String[] parts = anchor.split("\\|");
-			if (parts.length != 4) {
-				return;
-			}
-			Identifier dimId = Identifier.tryParse(parts[0]);
-			if (dimId == null) {
-				return;
-			}
-			ServerWorld targetWorld = ((ServerWorld) newPlayer.getEntityWorld()).getServer()
-					.getWorld(RegistryKey.of(RegistryKeys.WORLD, dimId));
-			if (targetWorld == null) {
-				return;
-			}
-			BlockPos anchorPos;
-			try {
-				anchorPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
-						Integer.parseInt(parts[3]));
-			} catch (NumberFormatException e) {
-				// corrupt anchor (old version, hand edited, whatever) - just drop it
-				oldPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
-				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
-				return;
-			}
-			// load da chunk first, else getBlockEntity says null when ur far away
-			targetWorld.getChunk(anchorPos.getX() >> 4, anchorPos.getZ() >> 4);
-			if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
-				// da totem is gone, so stop pullin ur soul at a hole in da ground
-				// clear on da old player too so da copy-on-death cant bring it back
-				oldPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
-				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
-				newPlayer.sendMessage(Text.literal("ur life totem is gone.. soul anchor cleared"), false);
-				return;
-			}
-			// ownership: a bound totem only pulls its own player (da first feeder)
-			if (!be.isOwner(oldPlayer)) {
-				oldPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
-				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
-				newPlayer.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()
-						+ ".. soul anchor cleared"), false);
-				return;
-			}
-			// da price depends on how far ur soul travels: 3 fuel base, +2 for another
-			// dimension, +1 per 1000 blocks (max +3). measured from where u DIED:
-			// da old player is back at spawn by now, so ask da game for da last
-			// death spot instead
-			ServerWorld fromWorld = (ServerWorld) oldPlayer.getEntityWorld();
+			MinecraftServer server = ((ServerWorld) newPlayer.getEntityWorld()).getServer();
+			// where ur soul left ur body: da old player is back at spawn by now, so
+			// ask da game for da last death spot (fallback = old player pos)
+			ServerWorld deathWorld = (ServerWorld) oldPlayer.getEntityWorld();
 			double deathX = oldPlayer.getX();
 			double deathY = oldPlayer.getY();
 			double deathZ = oldPlayer.getZ();
@@ -213,22 +174,99 @@ public class LifeTotem implements ModInitializer {
 				deathX = gp.pos().getX() + 0.5;
 				deathY = gp.pos().getY();
 				deathZ = gp.pos().getZ() + 0.5;
-				ServerWorld deathWorld = fromWorld.getServer().getWorld(gp.dimension());
-				if (deathWorld != null) {
-					fromWorld = deathWorld;
+				ServerWorld deathDim = server.getWorld(gp.dimension());
+				if (deathDim != null) {
+					deathWorld = deathDim;
 				}
 			}
-			boolean crossDimension = fromWorld != targetWorld;
-			double dx = deathX - (anchorPos.getX() + 0.5);
-			double dy = deathY - (anchorPos.getY() + 1.0);
-			double dz = deathZ - (anchorPos.getZ() + 0.5);
-			double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
-			int cost = 3 + (crossDimension ? 2 : 0) + Math.min(3, (int) (distance / 1000.0));
-			if (be.getFuel() < cost) {
-				newPlayer.sendMessage(Text.literal(
-						"da totem is too hungry to pull ur soul.. (needs " + cost + " fuel)"), false);
+			// walk every saved totem, keep da ones dat still exist n r urs
+			record Target(String anchor, LifeTotemBlockEntity be, ServerWorld world, BlockPos pos,
+					double distance, int cost) {
+			}
+			List<Target> targets = new ArrayList<>();
+			for (String saved : souls) {
+				String[] parts = saved.split("\\|");
+				if (parts.length != 4) {
+					continue;
+				}
+				Identifier dimId = Identifier.tryParse(parts[0]);
+				if (dimId == null) {
+					continue;
+				}
+				ServerWorld targetWorld = server.getWorld(RegistryKey.of(RegistryKeys.WORLD, dimId));
+				if (targetWorld == null) {
+					continue;
+				}
+				BlockPos anchorPos;
+				try {
+					anchorPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+							Integer.parseInt(parts[3]));
+				} catch (NumberFormatException e) {
+					// corrupt entry (old version, hand edited, whatever) - skip it
+					continue;
+				}
+				// load da chunk first, else getBlockEntity says null when ur far away
+				targetWorld.getChunk(anchorPos.getX() >> 4, anchorPos.getZ() >> 4);
+				if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
+					continue;
+				}
+				// ownership: a bound totem only serves its own player
+				if (!be.isOwner(oldPlayer)) {
+					continue;
+				}
+				double dx = deathX - (anchorPos.getX() + 0.5);
+				double dy = deathY - (anchorPos.getY() + 1.0);
+				double dz = deathZ - (anchorPos.getZ() + 0.5);
+				double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+				// da price: 3 fuel base, +2 for another dimension, +1 per 1000
+				// blocks (max +3)
+				boolean crossDimension = deathWorld != targetWorld;
+				int cost = 3 + (crossDimension ? 2 : 0) + Math.min(3, (int) (distance / 1000.0));
+				targets.add(new Target(saved, be, targetWorld, anchorPos, distance, cost));
+			}
+			// prune totems dat r gone or not urs anymore from da saved list
+			List<String> kept = new ArrayList<>();
+			for (Target t : targets) {
+				kept.add(t.anchor());
+			}
+			// write it on both players: the copy-on-death might run after us and
+			// would bring da stale list back from da old player
+			oldPlayer.setAttached(LifeTotemBlockEntity.SOULS, List.copyOf(kept));
+			newPlayer.setAttached(LifeTotemBlockEntity.SOULS, List.copyOf(kept));
+			if (targets.isEmpty()) {
+				newPlayer.sendMessage(Text.literal("ur life totems r gone.. soul anchor cleared"), false);
 				return;
 			}
+			// nearest first, but ur chosen home totem gets first dibs if it can pay
+			targets.sort(Comparator.comparingDouble(Target::distance));
+			String homeAnchor = kept.get(0);
+			Target home = null;
+			for (Target t : targets) {
+				if (t.anchor().equals(homeAnchor)) {
+					home = t;
+				}
+			}
+			Target pick = null;
+			if (home != null && home.be().getFuel() >= home.cost()) {
+				pick = home;
+			} else {
+				for (Target t : targets) {
+					if (t.be().getFuel() >= t.cost()) {
+						pick = t;
+						break;
+					}
+				}
+			}
+			if (pick == null) {
+				Target t = home != null ? home : targets.get(0);
+				newPlayer.sendMessage(Text.literal(
+						"da totem is too hungry to pull ur soul.. (needs " + t.cost() + " fuel)"), false);
+				return;
+			}
+			LifeTotemBlockEntity be = pick.be();
+			ServerWorld targetWorld = pick.world();
+			BlockPos anchorPos = pick.pos();
+			int cost = pick.cost();
 			// da price: fuel gone, soul comes home
 			be.addFuel(-cost);
 			// soul bank: stash ur xp so dyin dont scatter it. skipped when da world
@@ -257,7 +295,6 @@ public class LifeTotem implements ModInitializer {
 				}
 			}
 			// keep da anchor on da new player no matter which respawn listener ran first
-			newPlayer.setAttached(LifeTotemBlockEntity.ANCHOR, anchor);
 			newPlayer.teleport(targetWorld, anchorPos.getX() + 0.5, anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5,
 					Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), true);
 			newPlayer.fallDistance = 0;

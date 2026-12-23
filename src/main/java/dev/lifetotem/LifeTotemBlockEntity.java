@@ -1,6 +1,8 @@
 package dev.lifetotem;
 
 import com.mojang.serialization.Codec;
+import java.util.ArrayList;
+import java.util.List;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.block.BlockState;
@@ -34,14 +36,16 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	// soul bank cap so a weird death cant save infinity xp
 	public static final int MAX_SOUL_XP = 100000;
 
-	// the totem remembers where ur home is, saved on ur player like a sticky note
-	// dat survives relogs
-	// format: "dimension|x|y|z" e.g. "minecraft:overworld|10|64|-5"
-	// copyOnDeath so da new respawned player still knows where home is
-	public static final AttachmentType<String> ANCHOR = AttachmentRegistry.<String>builder()
-			.persistent(Codec.STRING)
+	// every totem u feed is saved on u like a list of homes, first entry = ur home
+	// (the one u picked). copyOnDeath so the new respawned player still knows
+	// where home is. format per entry: "dimension|x|y|z"
+	public static final AttachmentType<List<String>> SOULS = AttachmentRegistry
+			.<List<String>>builder()
+			.persistent(Codec.STRING.listOf())
 			.copyOnDeath()
-			.buildAndRegister(Identifier.of(LifeTotem.MOD_ID, "anchor"));
+			.buildAndRegister(Identifier.of(LifeTotem.MOD_ID, "souls"));
+	// dont let da list grow forever
+	public static final int MAX_SOULS = 8;
 
 	private int fuel;
 	// ticks since the last fuel burned
@@ -109,6 +113,40 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	// unbound totems count as yours (anyone can claim dem by feeding)
 	public boolean isOwner(PlayerEntity player) {
 		return owner.isEmpty() || owner.equals(player.getUuidAsString());
+	}
+
+	// ur saved totems, home first. empty list when u never fed one
+	public static List<String> getSouls(PlayerEntity player) {
+		List<String> souls = player.getAttached(SOULS);
+		return souls == null ? List.of() : souls;
+	}
+
+	// feeding a totem remembers it (no reorder - ur home stays ur home)
+	public static void addSoul(PlayerEntity player, String anchor) {
+		List<String> souls = new ArrayList<>(getSouls(player));
+		if (souls.contains(anchor)) {
+			return;
+		}
+		souls.add(anchor);
+		if (souls.size() > MAX_SOULS) {
+			souls.remove(souls.size() - 1);
+		}
+		player.setAttached(SOULS, List.copyOf(souls));
+	}
+
+	// clickin a totem puts it first = dat one becomes ur home pull target
+	public static void setHome(PlayerEntity player, String anchor) {
+		List<String> souls = new ArrayList<>(getSouls(player));
+		souls.remove(anchor);
+		souls.add(0, anchor);
+		player.setAttached(SOULS, List.copyOf(souls));
+	}
+
+	public static void removeSoul(PlayerEntity player, String anchor) {
+		List<String> souls = new ArrayList<>(getSouls(player));
+		if (souls.remove(anchor)) {
+			player.setAttached(SOULS, List.copyOf(souls));
+		}
 	}
 
 	// how bright it burns: literally 1 glow per log fed, so every nom makes da

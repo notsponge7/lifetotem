@@ -49,6 +49,9 @@ to the totem instead of your bed or world spawn - even across dimensions.
   die again.
 - The first player to feed a totem **binds** it: only its owner gets pulled.
   Sneak + empty hand to unbind it again.
+- Feed as many totems as you want - each one is remembered. The one you click
+  with an empty hand becomes your **home** target; if it's out of fuel (or
+  gone) the nearest totem with enough fuel pulls you instead.
 - **Soul bank:** on a pull your XP is kept safe in the totem instead of
   scattering on the ground. Right-click it with an empty hand to take it back
   (breaking the totem spills it back out as XP orbs).

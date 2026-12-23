@@ -22,9 +22,11 @@ wakes up, glows brighter with every fuel, and protects the area around it:
 
 It also becomes **your soul anchor**: when you die, it pulls you back to the
 totem - even from another dimension - for a fuel cost that grows with distance.
-After a pull you get a short shield + regeneration. The totem binds to whoever
-feeds it first, keeps your XP safe from a pull (right-click it to take it back),
-and holding the item shows its aura range as a particle ring.
+Feed several totems (one per dimension works great) and the one you click
+becomes your home target, with the nearest fuelled totem as fallback. After a
+pull you get a short shield + regeneration. The totem binds to whoever feeds it
+first, keeps your XP safe from a pull (right-click it to take it back), and
+holding the item shows its aura range as a particle ring.
 
 You can find a **Life Totem shrine** in villages (with a chest of goodies), and
 there is a small advancement tree to follow.

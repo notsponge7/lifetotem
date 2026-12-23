@@ -93,8 +93,8 @@ public class LifeTotemBlock extends BlockWithEntity {
 			be.setOwner(player);
 		}
 		if (be.isOwner(player)) {
-			// feeding also makes dis totem ur home anchor for the soul pull
-			player.setAttached(LifeTotemBlockEntity.ANCHOR,
+			// feeding remembers dis totem as one of ur homes (da first one is home)
+			LifeTotemBlockEntity.addSoul(player,
 					world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
 		} else {
 			player.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()
@@ -162,6 +162,8 @@ public class LifeTotemBlock extends BlockWithEntity {
 				player.sendMessage(Text.literal("this totem aint bound to anyone yet"), true);
 			} else if (be.isOwner(player)) {
 				be.clearOwner();
+				LifeTotemBlockEntity.removeSoul(player,
+						world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ());
 				player.sendMessage(Text.literal("totem unbound.. feed it to bind it again"), true);
 			} else {
 				player.sendMessage(Text.literal("this totem belongs to " + be.getOwnerName()), true);
@@ -180,6 +182,14 @@ public class LifeTotemBlock extends BlockWithEntity {
 			mood = "blazin hot";
 		} else {
 			mood = "FULL POWER!!";
+		}
+		String anchor = world.getRegistryKey().getValue() + "|" + pos.getX() + "|" + pos.getY() + "|" + pos.getZ();
+		// plain empty hand on a totem u already fed = pick it as ur home totem
+		if (be.isOwner(player) && LifeTotemBlockEntity.getSouls(player).contains(anchor)) {
+			LifeTotemBlockEntity.setHome(player, anchor);
+			player.sendMessage(Text.literal(
+					"fuel " + fuel + "/" + LifeTotemBlockEntity.MAX_FUEL + " - " + mood + " - home totem set"), true);
+			return ActionResult.SUCCESS;
 		}
 		String bind = be.getOwner().isEmpty() ? "unbound" : "bound to " + be.getOwnerName();
 		player.sendMessage(
