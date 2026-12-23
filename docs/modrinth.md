@@ -54,7 +54,7 @@ Source: https://github.com/notsponge7/lifetotem
 - Game version: 1.21.11
 - Environment: Client + Server
 - License: CC0-1.0
-- File: lifetotem-1.0.0.jar (attach to the GitHub release)
+- File: lifetotem-2.0.0.jar (attach to the GitHub release)
 ## Gallery
 Real in-game screenshots (Minecraft 1.21.11, Fabric): hero, tiers, item, shrine,
 shrine_lit, advancement, death and soul-pull. See docs/shotlist.md - the files

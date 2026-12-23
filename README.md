@@ -120,7 +120,7 @@ see [docs/shotlist.md](docs/shotlist.md) for what each one shows.
 1. Install **Fabric Loader** for Minecraft 1.21.11 -
    <https://fabricmc.net/use/installer>
 2. Download **Fabric API** `0.141.7+1.21.11` and put the jar in your `mods` folder.
-3. Put `lifetotem-1.0.0.jar` (from the **Releases** page) in the same `mods` folder.
+3. Put `lifetotem-2.0.0.jar` (from the **Releases** page) in the same `mods` folder.
 4. Launch Minecraft with the `fabric-loader-1.21.11` profile.
 
 The `mods` folder lives at:
