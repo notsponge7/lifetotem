@@ -2,52 +2,106 @@
 
 ![Build](https://github.com/notsponge7/lifetotem/actions/workflows/build.yml/badge.svg)
 
-A small Minecraft **Fabric** mod for **Minecraft 1.21.11** about stealing life
-and storing it in a totem.
+A small Minecraft **Fabric** mod for **Minecraft 1.21.11** about a hearth totem
+that feeds on wood, guards your base, and pulls your soul home when you die.
 
 **Platform:** Minecraft: Java Edition 1.21.11 / Fabric Loader 0.20.1 /
 Fabric API 0.141.7+1.21.11 / Java 21+ / Client + dedicated server
 (`environment: *`)
 
-> **Status:** playable early version. No GitHub release is published yet;
+> **Status:** V2 in development. No GitHub release is published yet;
 > build it from source below.
 
 ## What it does
 
-- Right-click a grass block with the Life Totem:
-  - turns the grass into dirt
-  - heals 1 heart
-  - spends 1 of 50 durability
-  - adds 1 charge (max 3)
-- Sneak + right-click air also adds 1 charge (20-tick cooldown).
-- While charged, the totem glints.
-- If you have a negative effect, the totem spends 1 charge, clears the listed
-  effects, and heals 1 heart per charge you had.
-- Craft it with flowers, planks, and an Old Craving from a village chest.
+### The hearth
 
-The cleanse list is: poison, wither, slowness, mining fatigue, weakness,
-blindness, nausea, hunger, levitation, and darkness.
+- Place the **Life Totem** block - it starts **asleep** and dark.
+- Right-click it with fuel: **logs, planks, flowers, wheat, carrot, potato or
+  beetroot**. Each one adds 1 fuel (max **16**) and wakes it up.
+- It burns 1 fuel every **5 minutes**, so a full totem lasts 80 minutes.
+- The more fuel, the brighter it glows - and the more it unlocks:
 
-## Preview
+| Fuel | Aura (12 blocks) | Guardians (5 blocks) |
+| ---- | ---------------- | -------------------- |
+| 1+   | Regeneration I, Speed I, Life Source badge | hostiles set on fire |
+| 8+   | + Resistance I | |
+| 12+  | + Fire Resistance, Night Vision | + Slowness |
+| 16   | + Absorption I, Haste I | |
 
-<p align="center"><img src="docs/life_totem.png" width="128" alt="Life Totem"></p>
+- The **Life Source** status effect is your "totem is working" badge - the
+  awake totem icon when it's lit, a sleeping icon when it's off.
+- The totem also has **4 visual tiers** (1 / 8 / 12 / 16 fuel) with more glowing
+  detail and hotter soul light as it fills up.
+- Right-click with an empty hand to read its fuel and mood.
+
+### The soul pull
+
+Feeding a totem makes it **your soul anchor**. When you die, it pulls you back
+to the totem instead of your bed or world spawn - even across dimensions.
+
+- Costs fuel: **3 base**, **+2 for another dimension**, **+1 per 1000 blocks
+  away** (max +3).
+- If it's too hungry, it can't pull you, and it tells you how much it needs.
+- After a pull you get Absorption II + Regeneration II so you don't instantly
+  die again.
+
+### The village shrine
+
+Villages can generate a small **Life Totem shrine**: a stone-brick platform
+with a sleeping totem on a soul-sand pedestal, soul lanterns, and a chest with
+Old Cravings, soul torches, soul sand, bread or emeralds. It appears in
+plains, desert, savanna, snowy and taiga villages.
+
+### Advancements
+
+A small in-game tree: **Life Totem -> A New Hearth -> First Nom ->
+Fully Stuffed** and **Soul Retrieval**.
+
+## Crafting
+
+```
+ .  C  .
+ C  S  C
+ .  C  .
+```
+
+4 **cobblestone** around 1 **soul lantern** -> 1 Life Totem.
+
+You can also find one already placed in a village shrine.
 
 ## Screenshots
 
-<p align="center"><img src="docs/hero.png" width="560" alt="Holding a charged, glinting Life Totem in-game"></p>
+All of these are **real in-game screenshots** from the mod running on Minecraft
+1.21.11 (Fabric, dev client):
+
+<p align="center"><img src="docs/hero.png" width="640" alt="Fully fed Life Totem with soul flames and the full aura HUD"></p>
 
 <p align="center">
-  <img src="docs/steal-life.png" width="400" alt="Right-clicking grass with the Life Totem: the grass turns to dirt, green sparkles appear, and the action bar reads Stole life from the grass (charge 2/3)">
-  <img src="docs/cleanse.png" width="400" alt="Action bar reads Life Totem used a charge to cleanse negative effects!">
+  <img src="docs/tiers.png" width="400" alt="The 4 visual tiers: 1, 8, 12 and 16 fuel">
+  <img src="docs/item.png" width="400" alt="Holding the Life Totem in first person">
 </p>
 
-## Crafting (Survival)
+<p align="center">
+  <img src="docs/shrine.png" width="400" alt="Asleep Life Totem in a village shrine">
+  <img src="docs/shrine_lit.png" width="400" alt="The shrine totem fed and glowing">
+</p>
 
-<p align="center"><img src="docs/recipe.png" width="240" alt="Life Totem crafting recipe: any flowers in the corners, any planks on the edges, Old Cravings in the center"></p>
+<p align="center">
+  <img src="docs/advancement.png" width="400" alt="First Nom advancement toast">
+  <img src="docs/death.png" width="400" alt="Blue death screen">
+</p>
 
-Any flowers in the corners, any planks on the edges, and an Old Craving in the
-center. Needs a crafting table - it is a 3x3 recipe. Old Cravings are found
-randomly in village chests (25% chance) and are not craftable.
+<p align="center">
+  <img src="docs/soul-pull.png" width="400" alt="Soul pull respawn at the totem">
+</p>
+
+<p align="center"><img src="docs/item_render.png" width="200" alt="Life Totem 3D item model (offline render of the real model, not an in-game screenshot)"></p>
+
+The last image is an offline render straight from the item model JSON
+(`docs/item_render.png`) - not an in-game screenshot. The rest are real
+in-game frames grabbed from the client framebuffer (the same thing F2 does);
+see [docs/shotlist.md](docs/shotlist.md) for what each one shows.
 
 ## Install (players)
 
@@ -114,30 +168,32 @@ other Java extension for this workspace.
 
 ```
 src/
-  main/java/dev/lifetotem/            LifeTotem.java, LifeTotemItem.java
-  main/resources/assets/lifetotem/    item models, textures, lang, icon
-  main/resources/data/lifetotem/      crafting recipe
-  main/resources/fabric.mod.json      mod metadata
-  client/java/dev/lifetotem/client/   LifeTotemClient.java
-docs/                                 screenshots, item/recipe images and Modrinth draft
-.github/workflows/build.yml           CI build
+  main/java/dev/lifetotem/              LifeTotem, LifeTotemBlock, LifeTotemBlockEntity,
+                                        LifeTotemBlockItem, LifeSourceEffect
+  main/resources/assets/lifetotem/       block/item models, textures, lang, effect icons
+  main/resources/data/lifetotem/         recipe, block loot, shrine template + loot, advancements
+  main/resources/data/minecraft/         village house pool overrides (shrine injection)
+  main/resources/fabric.mod.json         mod metadata + client mixin config
+  client/java/dev/lifetotem/client/      LifeTotemClient, DeathScreenMixin (blue death screen)
+docs/                                    screenshots, Modrinth draft, shot list
+.github/workflows/build.yml              CI build
 ```
 
 ## Versions
 
-| Component   | Version          |
-| ----------- | ---------------- |
-| Minecraft   | 1.21.11          |
-| Fabric Loader | 0.20.1         |
-| Fabric API  | 0.141.7+1.21.11  |
-| Loom        | 1.19.7           |
-| Java        | 21+ (25 for Gradle) |
+| Component     | Version         |
+| ------------- | --------------- |
+| Minecraft     | 1.21.11         |
+| Fabric Loader | 0.20.1          |
+| Fabric API    | 0.141.7+1.21.11 |
+| Loom          | 1.19.7          |
+| Java          | 21+ (25 for Gradle) |
 
 ## Known limitations
 
-- Early version; only normal grass blocks can be drained.
-- No config file yet.
-- The cleanse effect list is fixed in code.
+- No config file yet - aura radius, burn time and soul pull cost are constants.
+- The shrine overrides vanilla village house pools (full copies + our element),
+  which can conflict with other mods that override the same files.
 - No published release yet.
 
 ## References

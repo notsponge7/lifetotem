@@ -3,34 +3,45 @@
 Title: LifeTotem
 
 Summary:
-Right-click grass with a wooden Life Totem to turn it to dirt, heal yourself, charge up, and cleanse bad effects.
+A hearth totem that feeds on wood, guards your base with soul-fire, and pulls
+your soul home when you die.
 
 Description:
 # LifeTotem
 
 A small Fabric mod for Minecraft 1.21.11.
 
-Right-click a grass block while holding the Life Totem:
-- the grass turns to dirt
-- you heal 1 heart
-- green particles appear
-- the totem loses 1 of 50 durability
-- the totem gains 1 charge (max 3)
+Place the **Life Totem** block and feed it logs, planks, flowers or crops. It
+wakes up, glows brighter with every fuel, and protects the area around it:
 
-Sneak + right-click air also charges the totem. While charged it shines, and
-getting a negative effect (poison, wither, slowness, weakness, blindness and
-more) cleanses it for 1 charge.
+- Regeneration + Speed aura (12 blocks)
+- Resistance at 8+ fuel
+- Fire Resistance + Night Vision at 12+
+- Absorption + Haste at 16
+- Hostile mobs nearby get set on fire (and slowed at high fuel)
+
+It also becomes **your soul anchor**: when you die, it pulls you back to the
+totem - even from another dimension - for a fuel cost that grows with distance.
+After a pull you get a short shield + regeneration.
+
+You can find a **Life Totem shrine** in villages (with a chest of goodies), and
+there is a small advancement tree to follow.
 
 ## Crafting (Survival)
-Flowers in the corners, planks on the edges, and an Old Craving in the center.
-Old Cravings are found randomly in village chests — they are not craftable.
+4 cobblestone around 1 soul lantern:
+
+```
+ .  C  .
+ C  S  C
+ .  C  .
+```
 
 ## Requirements
 - Minecraft: Java Edition 1.21.11
 - Fabric Loader + Fabric API
 
 ## Notes
-Early version. Works in singleplayer and on dedicated servers. No published
+V2 in development. Works in singleplayer and on dedicated servers. No published
 release yet; build from source or attach the jar to a GitHub release.
 Source: https://github.com/notsponge7/lifetotem
 
@@ -40,4 +51,9 @@ Source: https://github.com/notsponge7/lifetotem
 - Environment: Client + Server
 - License: CC0-1.0
 - File: lifetotem-1.0.0.jar (attach to the GitHub release)
-- Gallery: docs/hero.png, docs/steal-life.png, docs/cleanse.png, docs/recipe.png, docs/life_totem.png
+## Gallery
+Real in-game screenshots (Minecraft 1.21.11, Fabric): hero, tiers, item, shrine,
+shrine_lit, advancement, death and soul-pull. See docs/shotlist.md - the files
+are in the repo under docs/ (hero.png, tiers.png, item.png, shrine.png,
+shrine_lit.png, advancement.png, death.png, soul-pull.png). item_render.png is
+an offline render of the item model, not an in-game shot.

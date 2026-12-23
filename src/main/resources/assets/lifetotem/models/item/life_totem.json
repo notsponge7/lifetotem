@@ -36,13 +36,13 @@
 		},
 		"firstperson_righthand": {
 			"rotation": [ 0, 45, 0 ],
-			"translation": [ 0, -1.25, 0 ],
-			"scale": [ 0.32, 0.32, 0.32 ]
+			"translation": [ 0, 1.0, 0 ],
+			"scale": [ 0.24, 0.24, 0.24 ]
 		},
 		"firstperson_lefthand": {
 			"rotation": [ 0, 225, 0 ],
-			"translation": [ 0, -1.25, 0 ],
-			"scale": [ 0.32, 0.32, 0.32 ]
+			"translation": [ 0, 1.0, 0 ],
+			"scale": [ 0.24, 0.24, 0.24 ]
 		}
 	},
 	"elements": [

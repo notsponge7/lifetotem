@@ -30,8 +30,11 @@ public class LifeTotemBlockEntity extends BlockEntity {
 	// the totem remembers where ur home is, saved on ur player like a sticky note
 	// dat survives relogs
 	// format: "dimension|x|y|z" e.g. "minecraft:overworld|10|64|-5"
-	public static final AttachmentType<String> ANCHOR = AttachmentRegistry
-			.createPersistent(Identifier.of(LifeTotem.MOD_ID, "anchor"), Codec.STRING);
+	// copyOnDeath so da new respawned player still knows where home is
+	public static final AttachmentType<String> ANCHOR = AttachmentRegistry.<String>builder()
+			.persistent(Codec.STRING)
+			.copyOnDeath()
+			.buildAndRegister(Identifier.of(LifeTotem.MOD_ID, "anchor"));
 
 	private int fuel;
 	// ticks since the last fuel burned

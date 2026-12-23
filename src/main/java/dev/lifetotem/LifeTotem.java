@@ -144,7 +144,12 @@ public class LifeTotem implements ModInitializer {
 			if (alive) {
 				return;
 			}
-			String anchor = newPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
+			// da anchor might still only be on da old player (fabric copies it over on respawn,
+			// n listener order aint guaranteed), so check both
+			String anchor = oldPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
+			if (anchor == null || anchor.isBlank()) {
+				anchor = newPlayer.getAttached(LifeTotemBlockEntity.ANCHOR);
+			}
 			if (anchor == null || anchor.isBlank()) {
 				return;
 			}
@@ -167,6 +172,8 @@ public class LifeTotem implements ModInitializer {
 			targetWorld.getChunk(anchorPos.getX() >> 4, anchorPos.getZ() >> 4);
 			if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
 				// da totem is gone, so stop pullin ur soul at a hole in da ground
+				// clear on da old player too so da copy-on-death cant bring it back
+				oldPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
 				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
 				newPlayer.sendMessage(Text.literal("ur life totem is gone.. soul anchor cleared"), false);
 				return;
@@ -187,6 +194,8 @@ public class LifeTotem implements ModInitializer {
 			}
 			// da price: fuel gone, soul comes home
 			be.addFuel(-cost);
+			// keep da anchor on da new player no matter which respawn listener ran first
+			newPlayer.setAttached(LifeTotemBlockEntity.ANCHOR, anchor);
 			newPlayer.teleport(targetWorld, anchorPos.getX() + 0.5, anchorPos.getY() + 1.0, anchorPos.getZ() + 0.5,
 					Set.of(), newPlayer.getYaw(), newPlayer.getPitch(), true);
 			newPlayer.fallDistance = 0;
