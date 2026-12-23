@@ -195,7 +195,7 @@ src/
   main/resources/data/minecraft/         village house pool overrides (shrine injection)
   main/resources/fabric.mod.json         mod metadata + client mixin config
   client/java/dev/lifetotem/client/      LifeTotemClient, DeathScreenMixin (blue death screen)
-docs/                                    screenshots, Modrinth draft, shot list
+docs/                                    screenshots, Modrinth/CurseForge drafts, shot list
 .github/workflows/build.yml              CI build
 ```
 
