@@ -97,6 +97,8 @@ Fully Stuffed** and **Soul Retrieval**.
 
 ## Crafting
 
+<p align="center"><img src="docs/crafting.png" width="640" alt="LifeTotem crafting recipe: 4 cobblestone around 1 soul lantern makes 1 Life Totem"></p>
+
 ```
  .  C  .
  C  S  C
