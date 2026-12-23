@@ -40,6 +40,11 @@
 
 - Soul pull now force-loads the anchor chunk, only fires on real deaths, and
   clears a stale anchor if the totem is gone.
+- Soul pull fuel cost is measured from where u died, not from ur spawn point
+  (it used to undercharge long-distance deaths).
+- A corrupt soul anchor string cant break respawning anymore.
+- Breakin da totem spills da soul bank as xp orbs instead of losin it, n a
+  full bank hands da rest back to u.
 - Soul anchor is copied to the respawned player (`copyOnDeath`) and the pull
   reads it from da old player too, so it triggers no matter which respawn
   listener runs first (it used to get lost on respawn).

@@ -1,20 +1,23 @@
-// greetings my is sponge this is a simple mod called lifetotem that steals life from things as for now (grass to dirt)
+// lifetotem: a hearth totem that feeds on wood, guards ur base with soul fire,
+// n pulls ur soul home when u die
 
 package dev.lifetotem;
 
+import java.util.Optional;
 import java.util.Set;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v2.LootTableEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.advancement.AdvancementEntry;
 import net.minecraft.block.Block;
 import net.minecraft.block.entity.BlockEntityType;
+import net.minecraft.entity.ExperienceOrbEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroups;
 import net.minecraft.loot.LootPool;
@@ -35,8 +38,9 @@ import net.minecraft.sound.SoundEvents;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.GlobalPos;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.rule.GameRules;
-import net.minecraft.world.World;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -44,10 +48,10 @@ public class LifeTotem implements ModInitializer {
 	public static final String MOD_ID = "lifetotem";
 	public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
 
-	// the placeable totem block (part 1 of the remake)
+	// the placeable totem block
 	public static Block LIFE_TOTEM_BLOCK;
 
-	// da type so the game knows our block entity (part 2 of the remake)
+	// da type so the game knows our block entity
 	public static BlockEntityType<LifeTotemBlockEntity> LIFE_TOTEM_BLOCK_ENTITY_TYPE;
 
 	// da badge effect dat shows da totem is workin
@@ -56,8 +60,7 @@ public class LifeTotem implements ModInitializer {
 	// da snoozin badge when da totem is off (asleep logo)
 	public static RegistryEntry<StatusEffect> LIFE_SOURCE_OFF;
 
-	// the crafting piece you find in villages (still here till part 4 swaps the
-	// recipe)
+	// old cravings: a snack u find in village chests n shrines
 	public static Item OLD_CRAVINGS;
 
 	@Override
@@ -111,6 +114,7 @@ public class LifeTotem implements ModInitializer {
 
 		registerVillageLoot();
 		registerSoulPull();
+		registerSoulBankSpill();
 
 		// adding the totem into the functional tab on creative
 		ItemGroupEvents.modifyEntriesEvent(ItemGroups.FUNCTIONAL).register(content -> {
@@ -167,8 +171,16 @@ public class LifeTotem implements ModInitializer {
 			if (targetWorld == null) {
 				return;
 			}
-			BlockPos anchorPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
-					Integer.parseInt(parts[3]));
+			BlockPos anchorPos;
+			try {
+				anchorPos = new BlockPos(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+						Integer.parseInt(parts[3]));
+			} catch (NumberFormatException e) {
+				// corrupt anchor (old version, hand edited, whatever) - just drop it
+				oldPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
+				newPlayer.removeAttached(LifeTotemBlockEntity.ANCHOR);
+				return;
+			}
 			// load da chunk first, else getBlockEntity says null when ur far away
 			targetWorld.getChunk(anchorPos.getX() >> 4, anchorPos.getZ() >> 4);
 			if (!(targetWorld.getBlockEntity(anchorPos) instanceof LifeTotemBlockEntity be)) {
@@ -188,12 +200,28 @@ public class LifeTotem implements ModInitializer {
 				return;
 			}
 			// da price depends on how far ur soul travels: 3 fuel base, +2 for another
-			// dimension, +1 per 1000 blocks (max +3)
-			ServerWorld fromWorld = (ServerWorld) newPlayer.getEntityWorld();
+			// dimension, +1 per 1000 blocks (max +3). measured from where u DIED:
+			// da old player is back at spawn by now, so ask da game for da last
+			// death spot instead
+			ServerWorld fromWorld = (ServerWorld) oldPlayer.getEntityWorld();
+			double deathX = oldPlayer.getX();
+			double deathY = oldPlayer.getY();
+			double deathZ = oldPlayer.getZ();
+			Optional<GlobalPos> lastDeath = oldPlayer.getLastDeathPos();
+			if (lastDeath.isPresent()) {
+				GlobalPos gp = lastDeath.get();
+				deathX = gp.pos().getX() + 0.5;
+				deathY = gp.pos().getY();
+				deathZ = gp.pos().getZ() + 0.5;
+				ServerWorld deathWorld = fromWorld.getServer().getWorld(gp.dimension());
+				if (deathWorld != null) {
+					fromWorld = deathWorld;
+				}
+			}
 			boolean crossDimension = fromWorld != targetWorld;
-			double dx = newPlayer.getX() - (anchorPos.getX() + 0.5);
-			double dy = newPlayer.getY() - (anchorPos.getY() + 1.0);
-			double dz = newPlayer.getZ() - (anchorPos.getZ() + 0.5);
+			double dx = deathX - (anchorPos.getX() + 0.5);
+			double dy = deathY - (anchorPos.getY() + 1.0);
+			double dz = deathZ - (anchorPos.getZ() + 0.5);
 			double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
 			int cost = 3 + (crossDimension ? 2 : 0) + Math.min(3, (int) (distance / 1000.0));
 			if (be.getFuel() < cost) {
@@ -206,16 +234,26 @@ public class LifeTotem implements ModInitializer {
 			// soul bank: stash ur xp so dyin dont scatter it. skipped when da world
 			// already keeps inventory (den u never lost it n bankin would double it)
 			int bankedXp = 0;
+			int spilledXp = 0;
 			if (!targetWorld.getGameRules().getValue(GameRules.KEEP_INVENTORY)) {
-				bankedXp = Math.max(0, oldPlayer.totalExperience);
-				if (bankedXp > 0) {
-					be.addSoulXp(bankedXp);
+				int xp = Math.max(0, oldPlayer.totalExperience);
+				if (xp > 0) {
+					// bank what fits, hand da rest right back so nothin gets eaten
+					int room = LifeTotemBlockEntity.MAX_SOUL_XP - be.getSoulXp();
+					bankedXp = Math.min(xp, room);
+					spilledXp = xp - bankedXp;
+					if (bankedXp > 0) {
+						be.addSoulXp(bankedXp);
+					}
 					oldPlayer.totalExperience = 0;
 					oldPlayer.experienceLevel = 0;
 					oldPlayer.experienceProgress = 0f;
 					newPlayer.totalExperience = 0;
 					newPlayer.experienceLevel = 0;
 					newPlayer.experienceProgress = 0f;
+					if (spilledXp > 0) {
+						newPlayer.addExperience(spilledXp);
+					}
 				}
 			}
 			// keep da anchor on da new player no matter which respawn listener ran first
@@ -237,7 +275,22 @@ public class LifeTotem implements ModInitializer {
 				newPlayer.sendMessage(Text.literal("soul bank: kept " + bankedXp
 						+ " xp safe - empty hand on da totem to take it back"), false);
 			}
+			if (spilledXp > 0) {
+				newPlayer.sendMessage(Text.literal("soul bank was full.. " + spilledXp + " xp stayed on u"), false);
+			}
 			grantAdvancement(newPlayer, "main/soul_retrieval", "pulled");
+		});
+	}
+
+	// breakin da totem spills da soul bank back out as xp orbs instead of losin
+	// it (the block entity is already gone by onStateReplaced, so use the break
+	// event which still hands us the block entity)
+	public static void registerSoulBankSpill() {
+		PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
+			if (world instanceof ServerWorld serverWorld
+					&& blockEntity instanceof LifeTotemBlockEntity be && be.getSoulXp() > 0) {
+				ExperienceOrbEntity.spawn(serverWorld, Vec3d.ofCenter(pos), be.getSoulXp());
+			}
 		});
 	}
 

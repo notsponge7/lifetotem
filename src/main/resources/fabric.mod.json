@@ -3,7 +3,7 @@
 	"id": "lifetotem",
 	"version": "${version}",
 	"name": "LifeTotem",
-	"description": "A Fabric mod about life and totems.",
+	"description": "A hearth totem for Minecraft 1.21.11 (Fabric): feed it fuel for aura buffs and guardian soul-fire, and let it pull your soul home when you die.",
 	"authors": [
 		"PCD"
 	],
